@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>commission me — aileen roper</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="logo">
+      <!-- png1 -->
+      <img src="images/png1.PNG" alt="aileen roper logo" onerror="this.style.display='none'" />
+      <span>aileen roper</span>
+    </div>
+    <button class="nav-toggle" aria-label="toggle menu">menu</button>
+    <ul class="nav-links">
+      <li><a href="index.html">home</a></li>
+      <li><a href="for-sale.html">for sale</a></li>
+      <li><a href="portfolio.html">portfolio</a></li>
+      <li><a href="commission.html">commission me</a></li>
+    </ul>
+  </nav>
+
+  <main class="wrap">
+
+    <div class="page-header form-page">
+      <h1>commission me</h1>
+      <p>tell me a bit about what you have in mind and i'll get back to you.</p>
+
+      <!--
+        This form does not send anywhere yet. Once ready, either:
+        1) point the form's "action" at a service like formspree.io or
+           getform.io (no backend needed), or
+        2) wire it up to a real backend/email service.
+        Inspired by the field set used on winkworthart.com's commission form.
+      -->
+      <form class="commission-form" action="#" method="POST">
+
+        <div class="field">
+          <label for="name">your name</label>
+          <input type="text" id="name" name="name" required />
+        </div>
+
+        <div class="field">
+          <label for="email">your email</label>
+          <input type="email" id="email" name="email" required />
+        </div>
+
+        <div class="field">
+          <label for="medium">preferred medium</label>
+          <select id="medium" name="medium">
+            <option value="oil">oil paint</option>
+            <option value="pastel">pastel</option>
+            <option value="ink">ink</option>
+            <option value="mixed">mixed media</option>
+            <option value="not sure">not sure yet</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="size">size / dimensions</label>
+          <input type="text" id="size" name="size" placeholder="e.g. 40 x 50 cm" />
+        </div>
+
+        <div class="field">
+          <label for="budget">budget range</label>
+          <select id="budget" name="budget">
+            <option value="under-150">under €150</option>
+            <option value="150-300">€150 – €300</option>
+            <option value="300-600">€300 – €600</option>
+            <option value="600+">€600+</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="deadline">deadline (if any)</label>
+          <input type="date" id="deadline" name="deadline" />
+        </div>
+
+        <div class="field">
+          <label for="description">describe what you'd like</label>
+          <small>subject, mood, colours, occasion — anything that helps</small>
+          <textarea id="description" name="description"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="references">reference images (optional)</label>
+          <small>photos, mood board, past work you like</small>
+          <input type="file" id="references" name="references" multiple />
+        </div>
+
+        <button type="submit">send request</button>
+        <p class="form-note">this form isn't connected yet — see the note in commission.html / README.md.</p>
+      </form>
+    </div>
+
+    <section class="contact-block">
+      <h2>or reach out directly</h2>
+      <div class="details">
+        <span>email: aileenroper02@gmail.com</span>
+        <span>instagram: @dextail_</span>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>&copy; aileen roper</footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
