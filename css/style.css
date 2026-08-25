@@ -149,7 +149,7 @@ img {
 
 .spike-visual {
   position: relative;
-  width: min(92%, 1150px);
+  width: min(89%, 1115px); /* ~3% smaller than the previous 92%/1150px */
   margin: 0 -24px 0 auto; /* hug the wrap's right edge and bleed past it slightly */
 }
 
@@ -200,7 +200,7 @@ img {
     padding: 16px 24px 0;
   }
   .spike-visual {
-    width: 60%;
+    width: 58%; /* ~3% smaller than the previous 60% */
     margin: 0 -12px 12px auto;
   }
   .spike-text {
