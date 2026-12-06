@@ -1,4 +1,4 @@
-import type { Inquiry } from '$lib/inquiry/schema';
+import type { Inquiry } from '#lib/inquiry/schema.ts';
 import { db } from './sql';
 
 export async function insertInquiry(id: string, data: Inquiry, imageNames: string[]) {

@@ -1,8 +1,8 @@
 <script lang="ts">
-	import SpikeHero from '$lib/components/SpikeHero.svelte';
-	import ArtworkCard from '$lib/components/ArtworkCard.svelte';
-	import InquiryForm from '$lib/components/InquiryForm.svelte';
-	import HorizontalStory from '$lib/story/HorizontalStory.svelte';
+	import SpikeHero from '#lib/components/SpikeHero.svelte';
+	import ArtworkCard from '#lib/components/ArtworkCard.svelte';
+	import InquiryForm from '#lib/components/InquiryForm.svelte';
+	import HorizontalStory from '#lib/story/HorizontalStory.svelte';
 
 	let { data } = $props();
 </script>

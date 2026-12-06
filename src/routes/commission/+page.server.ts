@@ -1,4 +1,4 @@
-import { handleInquiry } from '$lib/server/inquiryAction';
+import { handleInquiry } from '#lib/server/inquiryAction.ts';
 import type { Actions } from './$types';
 
 export const prerender = false;

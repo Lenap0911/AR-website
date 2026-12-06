@@ -1,10 +1,5 @@
-import { dev } from '$app/environment';
-import { injectAnalytics } from '@vercel/analytics/sveltekit';
-import { content } from '$lib/content';
+import { content } from '#lib/content/index.ts';
 import type { LayoutLoad } from './$types';
-
-// page views go to Vercel Web Analytics; in dev it only logs to the console
-injectAnalytics({ mode: dev ? 'development' : 'production' });
 
 // every page is static HTML unless it opts out (the form pages do)
 export const prerender = true;

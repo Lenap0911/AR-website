@@ -1,7 +1,7 @@
 <script lang="ts">
-	import SpikeHero from '$lib/components/SpikeHero.svelte';
-	import ContactBlock from '$lib/components/ContactBlock.svelte';
-	import InquiryForm from '$lib/components/InquiryForm.svelte';
+	import SpikeHero from '#lib/components/SpikeHero.svelte';
+	import ContactBlock from '#lib/components/ContactBlock.svelte';
+	import InquiryForm from '#lib/components/InquiryForm.svelte';
 
 	let { data, form } = $props();
 </script>

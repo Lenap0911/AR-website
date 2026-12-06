@@ -1,7 +1,7 @@
 # aileen roper — artist website
 
 SvelteKit site for Aileen Roper (visual artist). Same stack as the pattern-soundsystem repo:
-**SvelteKit 2 + Svelte 5 + TypeScript + Vite**, **three.js + Threlte** for 3D, **Tailwind 4 + shadcn-svelte**
+**SvelteKit 3 + Svelte 5 + TypeScript + Vite 8**, **three.js + Threlte** for 3D, **Tailwind 4 + shadcn-svelte**
 for styling, **Neon** (Postgres) + **Resend** for inquiries, **Zod** for validation, deployed on **Vercel**.
 Content is set up so it can move to **Sanity CMS** later.
 
@@ -10,6 +10,7 @@ Content is set up so it can move to **Sanity CMS** later.
 ```bash
 npm install
 cp .env.example .env    # fill in what you have; the site runs without any of it
+                        # (values that ARE set are checked at startup, see src/env.ts)
 npm run dev             # http://localhost:5173
 ```
 
@@ -24,6 +25,9 @@ npm run dev             # http://localhost:5173
 > **Windows:** `npm run build` ends with an `EPERM ... symlink` error from the Vercel adapter unless
 > Windows Developer Mode is on. The site itself has built fine at that point; Vercel builds on Linux and is
 > not affected.
+
+> **After pulling changes that touch `package.json`:** stop `npm run dev`, run `npm install`, start it again.
+> A dev server that was already running keeps the old packages loaded and shows errors.
 
 ## Where things are
 
@@ -78,6 +82,14 @@ when neither did. A hidden honeypot field drops most spam bots. No calendar/sche
 2. Neon (optional): create a project, run `db/schema.sql` in its SQL editor, put the connection string in
    `DATABASE_URL`.
 3. Add the same variables in Vercel → Project → Settings → Environment Variables.
+
+## Code notes
+
+- Import shared code with `#lib/...` and the file extension, e.g. `import { content } from '#lib/content/index.ts'`
+  (SvelteKit 3 replaced the old `$lib` alias; it is defined under `"imports"` in `package.json`).
+- Server settings are read from `$app/env/private` and declared, with checks, in `src/env.ts`.
+- Analytics: Vercel Web Analytics via a plain `<script>` in `src/routes/+layout.svelte` (the
+  `@vercel/analytics` npm package does not support SvelteKit 3 yet). Turn it on in Vercel → Analytics.
 
 ## Content and images
 

@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
-import { content } from '$lib/content';
-import { handleInquiry } from '$lib/server/inquiryAction';
+import { content } from '#lib/content/index.ts';
+import { handleInquiry } from '#lib/server/inquiryAction.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const prerender = false;

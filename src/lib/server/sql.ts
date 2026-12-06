@@ -1,10 +1,10 @@
 import { neon } from '@neondatabase/serverless';
-import { env } from '$env/dynamic/private';
+import { DATABASE_URL } from '$app/env/private';
 
 /** True when a Neon database is configured; the database is optional for this site. */
-export const hasDatabase = () => !!env.DATABASE_URL;
+export const hasDatabase = () => !!DATABASE_URL;
 
 export function db() {
-	if (!env.DATABASE_URL) throw new Error('DATABASE_URL is not set');
-	return neon(env.DATABASE_URL);
+	if (!DATABASE_URL) throw new Error('DATABASE_URL is not set');
+	return neon(DATABASE_URL);
 }

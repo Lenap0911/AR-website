@@ -1,6 +1,6 @@
 <script lang="ts">
 	// Not linked from the nav: a sandbox for trying 3D ideas before they go on real pages.
-	import ArtworkCanvas from '$lib/three/ArtworkCanvas.svelte';
+	import ArtworkCanvas from '#lib/three/ArtworkCanvas.svelte';
 </script>
 
 <svelte:head>

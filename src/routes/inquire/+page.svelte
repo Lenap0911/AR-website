@@ -1,8 +1,8 @@
 <script lang="ts">
-	import SpikeHero from '$lib/components/SpikeHero.svelte';
-	import ArtworkImage from '$lib/components/ArtworkImage.svelte';
-	import InquiryForm from '$lib/components/InquiryForm.svelte';
-	import { artworkMeta } from '$lib/content';
+	import SpikeHero from '#lib/components/SpikeHero.svelte';
+	import ArtworkImage from '#lib/components/ArtworkImage.svelte';
+	import InquiryForm from '#lib/components/InquiryForm.svelte';
+	import { artworkMeta } from '#lib/content/index.ts';
 
 	let { data, form } = $props();
 </script>

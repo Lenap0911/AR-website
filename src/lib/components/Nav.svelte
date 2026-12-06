@@ -1,14 +1,18 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { afterNavigate } from '$app/navigation';
-	import { story, storyPanels, type PanelId } from '$lib/story/story.svelte';
+	import { story, storyPanels, type PanelId } from '#lib/story/story.svelte.ts';
 
 	let open = $state(false);
-	afterNavigate(() => (open = false));
+
+	afterNavigate(({ shallow, type }) => {
+		if (shallow && type === 'goto') return;
+
+		return (open = false);
+	});
 
 	const onStory = $derived(page.url.pathname === '/');
 
-	/** On the story page, slide to the part instead of reloading; elsewhere it's a normal link to /#id. */
 	function jump(e: MouseEvent, id: PanelId) {
 		if (!onStory || !story.goTo) return;
 		e.preventDefault();
@@ -31,6 +35,7 @@
 	>
 		menu
 	</button>
+
 	<ul class="nav-links" class:open id="nav-links">
 		{#each storyPanels as panel (panel.id)}
 			<li>

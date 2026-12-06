@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { ContactInfo } from '$lib/content';
+	import type { ContactInfo } from '#lib/content/index.ts';
 
 	let { heading, contact, id }: { heading: string; contact: ContactInfo; id?: string } = $props();
 </script>

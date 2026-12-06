@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Artwork } from '$lib/content';
+	import type { Artwork } from '#lib/content/index.ts';
 
 	let { artwork }: { artwork: Artwork } = $props();
 </script>

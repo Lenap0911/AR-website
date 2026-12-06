@@ -1,6 +1,6 @@
 import { fail } from '@sveltejs/kit';
-import { content } from '$lib/content';
-import { submitInquiry, type Upload } from '$lib/inquiry/submit';
+import { content } from '#lib/content/index.ts';
+import { submitInquiry, type Upload } from '#lib/inquiry/submit.ts';
 import { hasDatabase } from './sql';
 import { insertInquiry, markEmailed } from './inquiries';
 import { hasMail, sendInquiryMail } from './mail';

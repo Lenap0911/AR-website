@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { artworkMeta, type Artwork } from '$lib/content';
+	import { artworkMeta, type Artwork } from '#lib/content/index.ts';
 	import ArtworkImage from './ArtworkImage.svelte';
 
 	let { artwork, enquire = false }: { artwork: Artwork; enquire?: boolean } = $props();

@@ -1,7 +1,8 @@
 <script lang="ts">
 	import './layout.css';
 	import { page } from '$app/state';
-	import Nav from '$lib/components/Nav.svelte';
+	import { dev } from '$app/env';
+	import Nav from '#lib/components/Nav.svelte';
 
 	let { children } = $props();
 </script>
@@ -10,6 +11,21 @@
 	<link rel="icon" href="/images/png1.PNG" type="image/png" />
 	<meta property="og:site_name" content="aileen roper" />
 	<meta property="og:type" content="website" />
+	<!--
+		Vercel Web Analytics, the plain-script install (no npm package: @vercel/analytics does not
+		support SvelteKit 3 yet). Vercel serves this path once Analytics is enabled for the project;
+		the script also counts client-side page changes. Not loaded in dev, where the path does not exist.
+	-->
+	{#if !dev}
+		<script>
+			window.va =
+				window.va ||
+				function () {
+					(window.vaq = window.vaq || []).push(arguments);
+				};
+		</script>
+		<script defer src="/_vercel/insights/script.js"></script>
+	{/if}
 </svelte:head>
 
 <Nav />

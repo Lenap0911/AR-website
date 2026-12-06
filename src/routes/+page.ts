@@ -1,4 +1,4 @@
-import { content } from '$lib/content';
+import { content } from '#lib/content/index.ts';
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = async () => {

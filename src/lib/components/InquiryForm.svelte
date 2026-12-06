@@ -7,7 +7,7 @@
 		MAX_IMAGES,
 		mediums,
 		type ErrorCode
-	} from '$lib/inquiry/schema';
+	} from '#lib/inquiry/schema.ts';
 
 	interface FormState {
 		success?: boolean;
