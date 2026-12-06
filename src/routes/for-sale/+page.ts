@@ -1,4 +1,4 @@
-import { content } from '$lib/content';
-import type { PageLoad } from './$types';
+import { redirect } from '@sveltejs/kit';
 
-export const load: PageLoad = async () => ({ artworks: await content().listForSale() });
+// the site is one horizontal page now; old links land on the right part of it
+export const load = () => redirect(308, '/#for-sale');

@@ -1,20 +1,24 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { afterNavigate } from '$app/navigation';
-
-	const links = [
-		{ href: '/', label: 'home' },
-		{ href: '/for-sale', label: 'for sale' },
-		{ href: '/portfolio', label: 'portfolio' },
-		{ href: '/commission', label: 'commission me' }
-	];
+	import { story, storyPanels, type PanelId } from '$lib/story/story.svelte';
 
 	let open = $state(false);
 	afterNavigate(() => (open = false));
+
+	const onStory = $derived(page.url.pathname === '/');
+
+	/** On the story page, slide to the part instead of reloading; elsewhere it's a normal link to /#id. */
+	function jump(e: MouseEvent, id: PanelId) {
+		if (!onStory || !story.goTo) return;
+		e.preventDefault();
+		open = false;
+		story.goTo(id);
+	}
 </script>
 
 <nav class="navbar">
-	<a class="logo" href="/">
+	<a class="logo" href="/#intro" onclick={(e) => jump(e, 'intro')}>
 		<img src="/images/png1.PNG" alt="" />
 		<span>aileen roper</span>
 	</a>
@@ -28,10 +32,14 @@
 		menu
 	</button>
 	<ul class="nav-links" class:open id="nav-links">
-		{#each links as link (link.href)}
+		{#each storyPanels as panel (panel.id)}
 			<li>
-				<a href={link.href} aria-current={page.url.pathname === link.href ? 'page' : undefined}>
-					{link.label}
+				<a
+					href="/#{panel.id}"
+					onclick={(e) => jump(e, panel.id)}
+					aria-current={onStory && story.current === panel.id ? 'location' : undefined}
+				>
+					{panel.label}
 				</a>
 			</li>
 		{/each}

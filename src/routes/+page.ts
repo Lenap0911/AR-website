@@ -1,4 +1,12 @@
 import { content } from '$lib/content';
 import type { PageLoad } from './$types';
 
-export const load: PageLoad = async () => ({ settings: await content().getSettings() });
+export const load: PageLoad = async () => {
+	const source = content();
+	const [settings, forSale, portfolio] = await Promise.all([
+		source.getSettings(),
+		source.listForSale(),
+		source.listPortfolio()
+	]);
+	return { settings, forSale, portfolio };
+};

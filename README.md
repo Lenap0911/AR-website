@@ -13,13 +13,13 @@ cp .env.example .env    # fill in what you have; the site runs without any of it
 npm run dev             # http://localhost:5173
 ```
 
-| Command           | What it does                                          |
-| ----------------- | ----------------------------------------------------- |
-| `npm run dev`     | dev server with hot reload                            |
-| `npm test`        | unit tests (Vitest)                                   |
-| `npm run check`   | Svelte + TypeScript type check                        |
-| `npm run format`  | Prettier                                              |
-| `npm run build`   | production build (see the Windows note below)         |
+| Command          | What it does                                  |
+| ---------------- | --------------------------------------------- |
+| `npm run dev`    | dev server with hot reload                    |
+| `npm test`       | unit tests (Vitest)                           |
+| `npm run check`  | Svelte + TypeScript type check                |
+| `npm run format` | Prettier                                      |
+| `npm run build`  | production build (see the Windows note below) |
 
 > **Windows:** `npm run build` ends with an `EPERM ... symlink` error from the Vercel adapter unless
 > Windows Developer Mode is on. The site itself has built fine at that point; Vercel builds on Linux and is
@@ -30,10 +30,10 @@ npm run dev             # http://localhost:5173
 ```
 src/
 ├── routes/                    → one folder per page
-│   ├── +page.svelte           → home (about + contact)
-│   ├── for-sale/              → available work, each card links to /inquire
-│   ├── portfolio/             → past work
-│   ├── commission/            → commission request form
+│   ├── +page.svelte           → THE site: one horizontal story (intro → about → for sale →
+│   │                            portfolio → commission → contact)
+│   ├── for-sale/, portfolio/  → old links, redirect to /#for-sale and /#portfolio
+│   ├── commission/            → form action (+ a plain backup page for browsers without JavaScript)
 │   ├── inquire/               → "ask about this piece" form (/inquire?artwork=<slug>)
 │   ├── lab/                   → 3D sandbox (not in the nav)
 │   ├── +layout.svelte         → nav + footer around every page
@@ -42,11 +42,24 @@ src/
 │   ├── content/               → artworks + contact info (swap for Sanity here, see its README)
 │   ├── inquiry/               → form schema (Zod), email template, submit flow (+ tests)
 │   ├── server/                → Neon + Resend code (never sent to the browser)
+│   ├── story/                 → the horizontal scroll (HorizontalStory.svelte + the list of parts)
 │   ├── three/                 → Threlte 3D components
 │   └── components/            → Nav, SpikeHero, ArtworkCard, InquiryForm, ...
 static/images/                 → logo (png1), spike graphic (png2), later the artwork photos
 db/schema.sql                  → creates the inquiries table in Neon
 ```
+
+## The horizontal story
+
+The home page is one story told sideways. Visitors scroll normally (wheel, trackpad, keyboard)
+and the parts slide left; sideways trackpad swipes work too. The nav jumps to each part and underlines
+the one in view; a thin line along the bottom shows progress. Phones (640px wide or less) get the
+parts stacked vertically instead.
+
+- Add, remove or reorder parts: `<section class="panel" id="...">` in `src/routes/+page.svelte`, and the
+  same id + nav label in `storyPanels` in `src/lib/story/story.svelte.ts`.
+- Each part's width is set in `layout.css` (`.panel-about`, `.panel-commission`, ...).
+- No library is used: a pinned stage + `translate3d`, driven by the page's own scroll position.
 
 ## Inquiries (commission + "ask about this piece")
 

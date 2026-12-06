@@ -19,12 +19,20 @@
 	let {
 		kind,
 		artwork,
-		form
+		form,
+		action
 	}: {
 		kind: 'commission' | 'artwork';
 		artwork?: { slug: string; title: string };
+		/** the page's `form` prop: only set after a no-JavaScript submit to this same page */
 		form: FormState | null;
+		/** post to another page's action, e.g. "/commission" from the one-page story */
+		action?: string;
 	} = $props();
+
+	/** result of the last enhanced submit; works even when posting to another page's action */
+	let result = $state<FormState | null>(null);
+	const current = $derived(result ?? form);
 
 	const messages: Record<ErrorCode, string> = {
 		required: 'please fill this in',
@@ -54,12 +62,12 @@
 	let localUploadError = $state<ErrorCode | null>(null);
 
 	const err = (field: string) =>
-		field === 'references' && localUploadError ? localUploadError : form?.errors?.[field];
-	const otherError = $derived(Object.keys(form?.errors ?? {}).some((k) => !shownFields.has(k)));
-	const val = (field: string) => form?.values?.[field] ?? '';
+		field === 'references' && localUploadError ? localUploadError : current?.errors?.[field];
+	const otherError = $derived(Object.keys(current?.errors ?? {}).some((k) => !shownFields.has(k)));
+	const val = (field: string) => current?.values?.[field] ?? '';
 </script>
 
-{#if form?.success}
+{#if current?.success}
 	<div class="form-status" role="status">
 		<p>thank you! your message is on its way, i'll get back to you soon.</p>
 	</div>
@@ -67,6 +75,7 @@
 	<form
 		class="commission-form"
 		method="POST"
+		{action}
 		enctype="multipart/form-data"
 		use:enhance={({ formData, cancel }) => {
 			const files = formData
@@ -78,8 +87,13 @@
 				return;
 			}
 			submitting = true;
-			return async ({ update }) => {
-				await update();
+			return async ({ result: r, update }) => {
+				// handled here rather than by update(): SvelteKit only fills the `form` prop
+				// for actions on the current page, and this form may post to /commission
+				if (r.type === 'success') result = { success: true };
+				else if (r.type === 'failure') result = (r.data as FormState) ?? { serverError: true };
+				else if (r.type === 'error') result = { serverError: true, values: current?.values };
+				else await update();
 				submitting = false;
 			};
 		}}
@@ -101,7 +115,7 @@
 			</div>
 		{/if}
 
-		{#if form?.serverError}
+		{#if current?.serverError}
 			<div class="form-status error" role="alert">
 				<p>sorry, your message couldn't be sent right now. please email me directly instead.</p>
 			</div>

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import './layout.css';
+	import { page } from '$app/state';
 	import Nav from '$lib/components/Nav.svelte';
 
 	let { children } = $props();
@@ -15,4 +16,7 @@
 
 {@render children()}
 
-<footer>&copy; aileen roper</footer>
+<!-- the story page has its own footer line in the last panel -->
+{#if page.url.pathname !== '/'}
+	<footer>&copy; aileen roper</footer>
+{/if}
