@@ -1,0 +1,40 @@
+/**
+ * Content shapes shared by every content source (local data today, Sanity later).
+ * Field names are chosen to map 1:1 onto Sanity document fields.
+ */
+export interface Artwork {
+	/** url-safe id, e.g. "yo-mama"; becomes Sanity's slug.current */
+	slug: string;
+	title: string;
+	medium: string;
+	/** free text, e.g. "40 x 50 cm" */
+	size?: string;
+	year?: number;
+	/** whole euros; only set on pieces that are for sale */
+	priceEur?: number;
+	/** /images/... path or a CDN url; undefined shows the striped placeholder */
+	image?: string;
+	imageAlt?: string;
+	/** placeholder label shown until a real image exists */
+	placeholderLabel?: string;
+}
+
+export interface ContactInfo {
+	email: string;
+	instagram: string;
+}
+
+/** Site-wide bits; becomes a Sanity singleton document. */
+export interface SiteSettings {
+	/** /images/... path or a CDN url; undefined shows the striped placeholder */
+	portrait?: string;
+}
+
+/** Repository-style interface: pages only talk to this, never to a specific backend. */
+export interface ContentSource {
+	listForSale(): Promise<Artwork[]>;
+	listPortfolio(): Promise<Artwork[]>;
+	getArtwork(slug: string): Promise<Artwork | null>;
+	getContact(): Promise<ContactInfo>;
+	getSettings(): Promise<SiteSettings>;
+}

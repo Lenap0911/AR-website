@@ -1,0 +1,46 @@
+import { describe, expect, it } from 'vitest';
+import { artworkMeta } from './format';
+import { localSource } from './local';
+
+describe('artworkMeta', () => {
+	it('joins medium, size and price for a piece for sale', () => {
+		expect(
+			artworkMeta({
+				slug: 'a',
+				title: 'a',
+				medium: 'oil on canvas',
+				size: '40 x 50 cm',
+				priceEur: 250
+			})
+		).toBe('oil on canvas · 40 x 50 cm · €250');
+	});
+
+	it('shows medium and year for a portfolio piece', () => {
+		expect(artworkMeta({ slug: 'b', title: 'b', medium: 'ink on paper', year: 2023 })).toBe(
+			'ink on paper · 2023'
+		);
+	});
+
+	it('keeps a price of 0', () => {
+		expect(artworkMeta({ slug: 'c', title: 'c', medium: 'ink', priceEur: 0 })).toBe('ink · €0');
+	});
+});
+
+describe('localSource', () => {
+	it('finds artworks by slug across both lists', async () => {
+		expect((await localSource.getArtwork('yo-mama'))?.title).toBe('yo mama');
+		expect((await localSource.getArtwork('bruh'))?.year).toBe(2023);
+		expect(await localSource.getArtwork('nope')).toBeNull();
+	});
+
+	it('returns copies, so callers cannot change the source data', async () => {
+		const list = await localSource.listForSale();
+		list.pop();
+		expect(await localSource.listForSale()).toHaveLength(5);
+	});
+
+	it('gives every artwork a unique slug', async () => {
+		const all = [...(await localSource.listForSale()), ...(await localSource.listPortfolio())];
+		expect(new Set(all.map((a) => a.slug)).size).toBe(all.length);
+	});
+});
