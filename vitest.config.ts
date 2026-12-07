@@ -4,7 +4,7 @@ import { defineConfig } from 'vitest/config';
 // `#lib/...` imports resolve through the "imports" field in package.json.
 export default defineConfig({
 	test: {
-		include: ['src/**/*.test.ts'],
+		include: ['src/**/*.test.ts', 'scripts/**/*.test.mjs'],
 		environment: 'node'
 	}
 });

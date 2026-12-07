@@ -6,6 +6,7 @@
 	import ArtworkCard from '#lib/components/ArtworkCard.svelte';
 	import { story } from '#lib/story/story.svelte.ts';
 	import { focusIndex, pinShift, progressFor, walkProgress } from './layout';
+	import ArtworkViewer from './ArtworkViewer.svelte';
 
 	/**
 	 * The 3D gallery panel of the home story. The panel is several screens wide; while it scrolls
@@ -14,8 +15,8 @@
 	 */
 	let { artworks }: { artworks: readonly Artwork[] } = $props();
 
-	/** scroll distance per piece, in screen widths */
-	const SCREENS_PER_PIECE = 0.7;
+	/** scroll distance per piece, in screen widths (30 pieces: keep the walk from dragging on) */
+	const SCREENS_PER_PIECE = 0.45;
 
 	const stacked = new MediaQuery('max-width: 640px');
 	const reducedMotion = new MediaQuery('prefers-reduced-motion: reduce');
@@ -27,6 +28,9 @@
 	let pointer = $state({ x: 0, y: 0 });
 	let near = $state(false);
 	let webgl = $state<boolean | null>(null);
+	/** the piece open in the single-piece view, or null */
+	let viewing = $state<number | null>(null);
+	let hovering = $state(false);
 
 	// three.js and the scene are only downloaded once the gallery is close to the screen
 	let Scene = $state.raw<typeof import('./GalleryScene.svelte').default | null>(null);
@@ -130,20 +134,32 @@
 				{/each}
 			</div>
 		{:else}
-			<div class="gallery-canvas" aria-hidden="true" onpointermove={onPointerMove}>
+			<div
+				class="gallery-canvas"
+				class:hovering
+				aria-hidden="true"
+				onpointermove={onPointerMove}
+			>
 				{#if Scene && near}
 					<Canvas shadows dpr={[1, 1.75]}>
-						<Scene {artworks} {progress} {pointer} reducedMotion={reducedMotion.current} />
+						<Scene
+							{artworks}
+							{progress}
+							{pointer}
+							reducedMotion={reducedMotion.current}
+							onselect={(i) => (viewing = i)}
+							onhover={(h) => (hovering = h)}
+						/>
 					</Canvas>
 				{/if}
 			</div>
-			<div class="gallery-grain" aria-hidden="true"></div>
 		{/if}
 
 		<header class="gallery-head">
 			<h2 id="gallery-heading">gallery</h2>
 			<p>
-				{stacked.current ? 'use the arrows to walk the wall' : 'keep scrolling to walk the wall'}
+				{stacked.current ? 'use the arrows to walk the wall' : 'keep scrolling to walk the wall'},
+				click a piece to see it up close
 			</p>
 		</header>
 
@@ -152,6 +168,9 @@
 				<span class="count">{focus + 1} / {count}</span>
 				<span class="title">{current.title}</span>
 				<span class="meta">{artworkMeta(current)}</span>
+				<button type="button" class="view" onclick={() => (viewing = focus)}>
+					see it up close
+				</button>
 				{#if current.priceEur != null}
 					<a class="enquire" href="/inquire?artwork={encodeURIComponent(current.slug)}">
 						ask about this piece
@@ -175,20 +194,26 @@
 	<!-- the 3D view is hidden from screen readers; this list is what they get -->
 	{#if webgl !== false}
 		<ul class="sr-only">
-			{#each artworks as artwork (artwork.slug)}
-				<li>{artwork.title}, {artworkMeta(artwork)}</li>
+			{#each artworks as artwork, i (artwork.slug)}
+				<li>
+					<button type="button" onclick={() => (viewing = i)}>
+						{artwork.title}, {artworkMeta(artwork)}
+					</button>
+				</li>
 			{/each}
 		</ul>
 	{/if}
+
+	<ArtworkViewer {artworks} bind:index={viewing} />
 </section>
 
 <style>
-	/* the room is lit its own way, so its text keeps fixed colours whatever the site theme is */
+	/* a dark room, in the site's own colours, so the gallery runs on from the rest of the story */
 	.panel-gallery {
-		--gallery-ink: #1a1a1a;
-		--gallery-ink-dim: #5f5a54;
-		--gallery-plate: rgb(255 255 255 / 0.88);
-		--gallery-line: #d4cec6;
+		--gallery-ink: var(--text-color);
+		--gallery-ink-dim: var(--muted-color);
+		--gallery-plate: color-mix(in srgb, var(--bg-color) 85%, transparent);
+		--gallery-line: var(--border-color);
 		padding: 0 !important;
 		overflow: hidden;
 		color: var(--gallery-ink);
@@ -199,7 +224,7 @@
 		inset: 0 auto 0 0;
 		width: 100vw;
 		will-change: transform;
-		background: #e9e5df;
+		background: var(--bg-color);
 	}
 
 	.gallery-canvas {
@@ -208,30 +233,8 @@
 		touch-action: pan-y;
 	}
 
-	/* film grain over the scene (CSS only, no post-processing library) */
-	.gallery-grain {
-		position: absolute;
-		inset: -50%;
-		pointer-events: none;
-		opacity: 0.09;
-		mix-blend-mode: multiply;
-		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-		animation: grain 0.9s steps(4) infinite;
-	}
-
-	@keyframes grain {
-		0% {
-			transform: translate(0, 0);
-		}
-		25% {
-			transform: translate(-3%, 2%);
-		}
-		50% {
-			transform: translate(2%, -3%);
-		}
-		75% {
-			transform: translate(-2%, -1%);
-		}
+	.gallery-canvas.hovering {
+		cursor: zoom-in;
 	}
 
 	.gallery-head {
@@ -263,6 +266,7 @@
 		padding: 12px 16px;
 		background: var(--gallery-plate);
 		border: 1px solid var(--gallery-line);
+		backdrop-filter: blur(4px);
 		font-size: 0.85rem;
 	}
 
@@ -278,6 +282,24 @@
 
 	.gallery-label .meta {
 		color: var(--gallery-ink-dim);
+	}
+
+	.gallery-label .view {
+		justify-self: start;
+		margin-top: 6px;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--gallery-ink);
+		font: inherit;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+		cursor: pointer;
+	}
+
+	.gallery-label .view:hover,
+	.gallery-label .enquire:hover {
+		color: var(--accent-color);
 	}
 
 	.gallery-label .enquire {
@@ -345,12 +367,6 @@
 		.gallery-fallback {
 			position: static;
 			padding: 96px 24px 24px;
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.gallery-grain {
-			animation: none;
 		}
 	}
 </style>

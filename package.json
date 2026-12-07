@@ -40,6 +40,7 @@
 	},
 	"dependencies": {
 		"@neondatabase/serverless": "^1.2.0",
+		"@panzoom/panzoom": "^4.6.2",
 		"@threlte/core": "^8.6.1",
 		"@threlte/extras": "^9.22.2",
 		"resend": "^6.34.1",

@@ -87,7 +87,8 @@
 
 	/** Sideways trackpad swipes move the story too. */
 	function onWheel(e: WheelEvent) {
-		if (stacked.current || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+		// defaultPrevented: something inside (the zoom view) already used the wheel
+		if (e.defaultPrevented || stacked.current || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
 		window.scrollBy({ top: e.deltaX, behavior: 'instant' });
 	}
 

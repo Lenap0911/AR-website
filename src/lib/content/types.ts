@@ -14,6 +14,13 @@ export interface Artwork {
 	priceEur?: number;
 	/** /images/... path or a CDN url; undefined shows the striped placeholder */
 	image?: string;
+	/** a smaller copy (about 640px), for the 3D wall and thumbnails */
+	imageSmall?: string;
+	/** the full-resolution copy, only loaded when someone zooms in */
+	imageLarge?: string;
+	/** pixel size of imageLarge */
+	imageWidth?: number;
+	imageHeight?: number;
 	imageAlt?: string;
 	/** placeholder label shown until a real image exists */
 	placeholderLabel?: string;

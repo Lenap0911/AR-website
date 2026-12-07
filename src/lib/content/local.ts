@@ -1,4 +1,5 @@
 import type { Artwork, ContactInfo, ContentSource, SiteSettings } from './types';
+import generatedGallery from './artworks.generated.json';
 
 // Placeholder data carried over from the static skeleton. Replace with real work,
 // or move it into Sanity once the studio exists.
@@ -83,55 +84,10 @@ const portfolio: readonly Artwork[] = [
 	}
 ];
 
-// The 3D gallery on the home page, hung left to right in this order.
-// When the artwork arrives: put each file in static/images/gallery/ and set `image`
-// (e.g. '/images/gallery/piece-1.jpg') plus the real title, medium and size.
-// `size` sets how big the piece hangs on the wall, so keep it in "width x height cm".
-// Add priceEur to show an "ask about this piece" link under its label.
-const gallery: readonly Artwork[] = [
-	{
-		slug: 'gallery-piece-1',
-		title: 'untitled i',
-		medium: 'oil on canvas',
-		size: '60 x 80 cm',
-		placeholderLabel: 'gallery piece 1'
-	},
-	{
-		slug: 'gallery-piece-2',
-		title: 'untitled ii',
-		medium: 'ink on paper',
-		size: '30 x 40 cm',
-		placeholderLabel: 'gallery piece 2'
-	},
-	{
-		slug: 'gallery-piece-3',
-		title: 'untitled iii',
-		medium: 'oil on board',
-		size: '90 x 70 cm',
-		placeholderLabel: 'gallery piece 3'
-	},
-	{
-		slug: 'gallery-piece-4',
-		title: 'untitled iv',
-		medium: 'pastel on paper',
-		size: '42 x 59.4 cm',
-		placeholderLabel: 'gallery piece 4'
-	},
-	{
-		slug: 'gallery-piece-5',
-		title: 'untitled v',
-		medium: 'mixed media',
-		size: '50 x 50 cm',
-		placeholderLabel: 'gallery piece 5'
-	},
-	{
-		slug: 'gallery-piece-6',
-		title: 'untitled vi',
-		medium: 'oil on canvas',
-		size: '100 x 70 cm',
-		placeholderLabel: 'gallery piece 6'
-	}
-];
+// The 3D gallery on the home page, hung left to right in this order. Generated from the photos
+// in static/images/Portfolio by `node scripts/optimize-artworks.mjs`: re-run it after adding or
+// renaming a photo, never edit the JSON by hand. Add priceEur in a piece here to sell it.
+const gallery: readonly Artwork[] = generatedGallery;
 
 const contact: ContactInfo = { email: 'aileenroper02@gmail.com', instagram: 'dextail_' };
 

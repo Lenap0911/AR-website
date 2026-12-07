@@ -941,3 +941,8 @@
 		}
 	}
 }
+
+/* the single-piece view is open: hold the story still underneath it */
+html:has(dialog.viewer[open]) {
+	overflow: hidden;
+}

@@ -1,13 +1,15 @@
 <script lang="ts">
 	import { T, useTask } from '@threlte/core';
+	import { interactivity } from '@threlte/extras';
 	import { PerspectiveCamera, SpotLight } from 'three';
 	import type { Artwork } from '#lib/content/index.ts';
 	import { HANG_HEIGHT_M, cameraX, hangPositions, wallSize } from './layout';
 	import Painting from './Painting.svelte';
 
 	/**
-	 * A long gallery wall. The camera walks along it as `progress` goes 0..1, leans a little
-	 * towards the pointer, and a small rig of swaying spotlights follows whichever pieces are near.
+	 * A long, dark gallery wall. The camera walks along it as `progress` goes 0..1, leans a little
+	 * towards the pointer, and a small rig of swaying spotlights follows whichever pieces are near,
+	 * so the work glows out of the dark. Clicking a piece calls `onselect` with its index.
 	 */
 	interface Props {
 		artworks: readonly Artwork[];
@@ -16,15 +18,28 @@
 		/** pointer over the gallery, -1..1 on each axis */
 		pointer: { x: number; y: number };
 		reducedMotion: boolean;
+		onselect?: (index: number) => void;
+		onhover?: (hovering: boolean) => void;
 	}
-	let { artworks, progress, pointer, reducedMotion }: Props = $props();
+	let { artworks, progress, pointer, reducedMotion, onselect, onhover }: Props = $props();
+
+	// pointer events on meshes (clicking a painting)
+	interactivity();
+
+	// the room matches the site: near-black, warm, with the light only where the work is
+	const ROOM = {
+		background: '#0e0d0b',
+		wall: '#1a1814',
+		floor: '#100f0d',
+		skirting: '#25221d'
+	} as const;
 
 	const CAMERA_DISTANCE_M = 2.7;
 	const EYE_HEIGHT_M = 1.3; // a little below the hanging line, so the floor shows
 	const WALL_MARGIN_M = 6; // wall beyond the first and last piece
 	const LIGHT_HEIGHT_M = 3.1;
 	const LIGHT_OUT_M = 1.5; // how far from the wall the lights hang
-	const LIGHT_INTENSITY = 18;
+	const LIGHT_INTENSITY = 30;
 	const RIG_SIZE = 3; // spotlights shared by all pieces: the focused one and its neighbours
 	const FOLLOW_RATE = 5; // higher = the camera and lights catch up faster
 
@@ -81,9 +96,9 @@
 
 <T is={camera} makeDefault />
 
-<T.Color attach="background" args={['#e9e5df']} />
-<T.AmbientLight intensity={1.1} />
-<T.HemisphereLight args={['#ffffff', '#b8ad9f', 0.9]} />
+<T.Color attach="background" args={[ROOM.background]} />
+<T.AmbientLight intensity={0.35} />
+<T.HemisphereLight args={['#4a443b', '#050504', 0.45]} />
 
 {#each rig as light, k (k)}
 	<T is={light} />
@@ -93,19 +108,19 @@
 <!-- wall -->
 <T.Mesh position={[wallStart + wallLength / 2, 2, 0]} receiveShadow>
 	<T.PlaneGeometry args={[wallLength, 4]} />
-	<T.MeshStandardMaterial color="#efece7" roughness={1} />
+	<T.MeshStandardMaterial color={ROOM.wall} roughness={1} />
 </T.Mesh>
 
 <!-- floor, with a skirting board where it meets the wall -->
 <T.Mesh position={[wallStart + wallLength / 2, 0, 3]} rotation.x={-Math.PI / 2} receiveShadow>
 	<T.PlaneGeometry args={[wallLength, 6]} />
-	<T.MeshStandardMaterial color="#c9c0b3" roughness={0.8} />
+	<T.MeshStandardMaterial color={ROOM.floor} roughness={0.75} />
 </T.Mesh>
 <T.Mesh position={[wallStart + wallLength / 2, 0.05, 0.01]}>
 	<T.BoxGeometry args={[wallLength, 0.1, 0.02]} />
-	<T.MeshStandardMaterial color="#e2ddd5" roughness={1} />
+	<T.MeshStandardMaterial color={ROOM.skirting} roughness={1} />
 </T.Mesh>
 
 {#each artworks as artwork, i (artwork.slug)}
-	<Painting {artwork} x={xs[i]} />
+	<Painting {artwork} x={xs[i]} onselect={() => onselect?.(i)} {onhover} />
 {/each}
