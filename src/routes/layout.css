@@ -1,6 +1,28 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
+/* Self-hosted fonts, SIL Open Font License (static/fonts/OFL.txt) */
+@font-face {
+	font-family: 'Patchwork';
+	src: url('/fonts/patchwork-regular.woff2') format('woff2');
+	font-display: swap;
+}
+@font-face {
+	font-family: 'Patchwork Rough';
+	src: url('/fonts/patchwork-rough.woff2') format('woff2');
+	font-display: swap;
+}
+@font-face {
+	font-family: 'Patchwork Fly';
+	src: url('/fonts/patchwork-fly.woff2') format('woff2');
+	font-display: swap;
+}
+@font-face {
+	font-family: 'Ugly Typist';
+	src: url('/fonts/ugly-typist-regular.woff2') format('woff2');
+	font-display: swap;
+}
+
 /*
  * Site palette for Tailwind (bg-paper, text-ink, text-ink-dim, border-line, font-display ...).
  * Still placeholder: pick colours + fonts with Aileen and change ONLY the values in :root below.
@@ -25,13 +47,13 @@
 	--color-popover-foreground: var(--text-color);
 	--color-primary: var(--text-color);
 	--color-primary-foreground: var(--bg-color);
-	--color-secondary: #f4f4f4;
+	--color-secondary: var(--surface-color);
 	--color-secondary-foreground: var(--text-color);
-	--color-muted: #f4f4f4;
+	--color-muted: var(--surface-color);
 	--color-muted-foreground: var(--muted-color);
-	--color-accent: #f4f4f4;
+	--color-accent: var(--accent-color);
 	--color-accent-foreground: var(--text-color);
-	--color-destructive: #b3261e;
+	--color-destructive: var(--error-color);
 	--color-border: var(--border-color);
 	--color-input: var(--border-color);
 	--color-ring: var(--text-color);
@@ -42,15 +64,32 @@
 	h1 {
 		margin: 0.67em 0;
 		font-size: 2em;
-		font-weight: bold;
 	}
 	h2 {
 		margin: 0.83em 0;
 		font-size: 1.5em;
-		font-weight: bold;
+	}
+	/* Patchwork has a single weight: never let the browser fake a bold or italic of it */
+	h1,
+	h2,
+	h3 {
+		font-family: var(--font-heading);
+		font-weight: 400;
+		font-synthesis: none;
+		letter-spacing: 0.01em;
+		line-height: 1.05;
 	}
 	p {
 		margin: 1em 0;
+		text-wrap: pretty;
+	}
+	::selection {
+		background: var(--accent-color);
+		color: var(--bg-color);
+	}
+	:focus-visible {
+		outline: 2px solid var(--accent-color);
+		outline-offset: 3px;
 	}
 }
 
@@ -63,16 +102,21 @@
 	   ========================================================================== */
 
 	:root {
-		--bg-color: #ffffff; /* png2 sits as a big rotated accent behind the heading, see body::before */
-		--text-color: #1a1a1a;
-		--muted-color: #6b6b6b;
-		--border-color: #d9d9d9;
-		--font-main: system-ui, -apple-system, 'Segoe UI', sans-serif; /* placeholder */
-		--font-heading: var(--font-main);
+		color-scheme: dark;
+		/* warm off-black ground, bone ink; one accent only */
+		--bg-color: #0e0d0b;
+		--surface-color: #171612; /* inputs, placeholders: one step up from the ground */
+		--text-color: #e6e1d6;
+		--muted-color: #8f897d;
+		--border-color: #2e2b26;
+		--accent-color: #a9d98d; /* acid green from references/design idea.jpeg; links, focus, progress */
+		--error-color: #ff8a73;
+		/* Ugly Typist only covers basic English (no € — · @ & é): a typewriter-ish fallback fills those in */
+		--font-main: 'Ugly Typist', 'Courier Prime', 'Courier New', ui-monospace, monospace;
+		--font-heading: 'Patchwork', 'Ugly Typist', ui-monospace, monospace;
 		--max-width: 1100px;
-		--error-color: #b3261e;
-		--radius: 0;
-		--nav-h: 72px; /* the nav stays pinned; the story stage sits below it */ /* square corners for shadcn components, matching the plain design */
+		--radius: 0; /* square corners for shadcn components, matching the plain design */
+		--nav-h: 72px; /* the nav stays pinned; the story stage sits below it */
 	}
 
 	* {
@@ -116,7 +160,8 @@
 		align-items: center;
 		justify-content: space-between;
 		padding: 16px 24px;
-		background: rgba(255, 255, 255, 0.85);
+		background: color-mix(in srgb, var(--bg-color) 82%, transparent);
+		backdrop-filter: blur(6px);
 	}
 
 	.navbar .logo {
@@ -178,7 +223,13 @@
 	.placeholder-img {
 		width: 100%;
 		aspect-ratio: 4 / 5;
-		background: repeating-linear-gradient(45deg, #eaeaea, #eaeaea 10px, #f4f4f4 10px, #f4f4f4 20px);
+		background: repeating-linear-gradient(
+			45deg,
+			var(--surface-color),
+			var(--surface-color) 10px,
+			var(--bg-color) 10px,
+			var(--bg-color) 20px
+		);
 		border: 1px solid var(--border-color);
 		display: flex;
 		align-items: center;
@@ -395,7 +446,7 @@
 		font: inherit;
 		padding: 10px 12px;
 		border: 1px solid var(--border-color);
-		background: #fff;
+		background: var(--surface-color);
 		color: var(--text-color);
 	}
 
@@ -410,7 +461,7 @@
 		padding: 12px 24px;
 		border: 1px solid var(--text-color);
 		background: var(--text-color);
-		color: #fff;
+		color: var(--bg-color);
 		cursor: pointer;
 	}
 
@@ -521,19 +572,6 @@
 	.panel-head p {
 		margin: 0;
 		color: var(--muted-color);
-	}
-
-	/* intro: the spike graphic, sized by screen height so it always fits */
-	.panel-intro {
-		width: 100vw;
-	}
-
-	.panel-intro .spike-hero {
-		padding-top: 0;
-	}
-
-	.panel-intro .spike-visual {
-		width: min(89%, 1115px, calc((100svh - var(--nav-h) - 64px) * 1.44));
 	}
 
 	.scroll-hint {
@@ -659,12 +697,6 @@
 			height: auto;
 			padding: 48px 24px;
 		}
-		.panel-intro {
-			padding: 0 !important;
-		}
-		.panel-intro .spike-visual {
-			width: 58%;
-		}
 		.scroll-hint {
 			display: none;
 		}
@@ -677,6 +709,235 @@
 		}
 		.panel-contact .copyright {
 			position: static;
+		}
+	}
+
+	/* ---------- Dark theme details ---------- */
+
+	/* photocopy grain over everything: fixed, never catches clicks */
+	body::after {
+		content: '';
+		position: fixed;
+		inset: 0;
+		z-index: 30;
+		pointer-events: none;
+		opacity: 0.07;
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -0.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+	}
+
+	/* the logo and older ink drawings are black on transparent: flip them to bone ink */
+	.navbar .logo img {
+		filter: invert(0.9) sepia(0.15);
+	}
+
+	/* graphic 1: black ink turned into a dark warm grey, so it reads as texture, not a second hero */
+	.ink-texture img {
+		filter: invert(0.32) sepia(0.35);
+	}
+
+	.navbar .logo span {
+		font-family: var(--font-heading);
+		font-size: 1.15rem;
+	}
+
+	/* the nav speaks in the main font too */
+	.nav-links,
+	.nav-toggle {
+		font-family: var(--font-heading);
+	}
+
+	.nav-links {
+		font-size: 1rem;
+	}
+
+	/* patchwork's descenders are short: drop the underline a little so it doesn't touch the letters */
+	.nav-links a:hover,
+	.nav-links a[aria-current] {
+		text-underline-offset: 0.25em;
+	}
+
+	a {
+		transition: color 0.2s ease;
+	}
+
+	.nav-links a:hover,
+	.nav-links a[aria-current],
+	.card .enquire:hover,
+	.panel-contact .details a:hover {
+		color: var(--accent-color);
+	}
+
+	.commission-form button {
+		transition:
+			background-color 0.2s ease,
+			transform 0.1s ease;
+	}
+
+	.commission-form button:hover:not(:disabled) {
+		background: var(--accent-color);
+		border-color: var(--accent-color);
+	}
+
+	.commission-form button:active:not(:disabled) {
+		transform: translateY(1px);
+	}
+
+	.field input::placeholder,
+	.field textarea::placeholder {
+		color: var(--muted-color);
+		opacity: 0.7;
+	}
+
+	/* ---------- Hero: the story opens on graphic 2, graphic 1 melts in from the right ---------- */
+
+	.story .panel-hero,
+	.story .panel-hero-ink {
+		padding: 0;
+		display: block;
+	}
+
+	.panel-hero {
+		position: relative;
+		width: 100vw;
+		z-index: 2;
+	}
+
+	/* the artboard is mostly empty margin: fill the panel and let the figure carry it */
+	.panel-hero picture,
+	.panel-hero-ink picture {
+		position: absolute;
+		inset: 0;
+	}
+
+	.panel-hero img,
+	.panel-hero-ink img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.panel-hero picture {
+		/* fade out on the right, where graphic 1 comes in underneath */
+		mask-image: linear-gradient(to right, #000 72%, transparent);
+	}
+
+	.panel-hero img {
+		animation: hero-drift 18s ease-in-out infinite alternate;
+	}
+
+	@keyframes hero-drift {
+		from {
+			transform: translate3d(0, 0, 0) rotate(0deg);
+		}
+		to {
+			transform: translate3d(0, -1.5%, 0) rotate(-1.2deg);
+		}
+	}
+
+	/* the name, set off-centre against the figure rather than above it */
+	.hero-name {
+		position: absolute;
+		left: 6vw;
+		bottom: 9svh;
+		margin: 0;
+		font-size: clamp(3rem, min(9vw, 17svh), 8.5rem);
+		line-height: 0.9;
+		z-index: 2;
+	}
+
+	.hero-tag {
+		position: absolute;
+		right: 6vw;
+		top: 24px;
+		max-width: 22ch;
+		margin: 0;
+		color: var(--muted-color);
+		font-size: 0.85rem;
+		text-align: right;
+		z-index: 2;
+	}
+
+	.panel-hero .scroll-hint {
+		left: auto;
+		right: 6vw;
+		z-index: 2;
+	}
+
+	/* graphic 1: slides under the right edge of the hero and fades in, as a dark texture */
+	.panel-hero-ink {
+		position: relative;
+		width: calc((100svh - var(--nav-h)) * 1.78);
+		margin-left: -24vw;
+		z-index: 1;
+	}
+
+	.panel-hero-ink picture {
+		mask-image: linear-gradient(to right, transparent, #000 30%, #000 82%, transparent);
+	}
+
+	/* intro text sits on graphic 1, in the open area of the ink */
+	.hero-intro {
+		position: absolute;
+		left: max(24vw + 6vw, 40%);
+		top: 30%;
+		max-width: 36ch;
+		font-size: clamp(0.95rem, 1.2vw, 1.15rem);
+		line-height: 1.6;
+	}
+
+	.hero-intro p {
+		margin: 0 0 1em;
+		/* a dark halo keeps the text readable where it crosses ink */
+		text-shadow:
+			0 0 12px var(--bg-color),
+			0 0 4px var(--bg-color);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.panel-hero img {
+			animation: none;
+		}
+	}
+
+	/* phones: the story stacks, so graphic 1 lies underneath graphic 2 */
+	@media (max-width: 640px) {
+		.story .panel-hero {
+			height: 75svh;
+		}
+		/* portrait screens: zoom into the figure instead of showing the whole landscape artboard */
+		.panel-hero img {
+			object-position: 52% 45%;
+			transform-origin: 52% 45%;
+			scale: 1.5;
+		}
+		.panel-hero picture {
+			mask-image: linear-gradient(to bottom, #000 70%, transparent);
+		}
+		.hero-tag {
+			top: 12px;
+			right: 24px;
+		}
+		.hero-name {
+			left: 24px;
+			bottom: 4svh;
+		}
+		.story .panel-hero-ink {
+			width: auto;
+			height: auto;
+			min-height: 60svh;
+			margin: -15svh 0 0;
+			padding: 30svh 24px 48px;
+		}
+		.panel-hero-ink picture {
+			mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 80%, transparent);
+		}
+		.panel-hero-ink img {
+			object-position: 30% 50%;
+		}
+		.hero-intro {
+			position: relative;
+			left: auto;
+			top: auto;
 		}
 	}
 }

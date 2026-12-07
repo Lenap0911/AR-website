@@ -40,7 +40,11 @@ describe('localSource', () => {
 	});
 
 	it('gives every artwork a unique slug', async () => {
-		const all = [...(await localSource.listForSale()), ...(await localSource.listPortfolio())];
+		const all = [
+			...(await localSource.listForSale()),
+			...(await localSource.listPortfolio()),
+			...(await localSource.listGallery())
+		];
 		expect(new Set(all.map((a) => a.slug)).size).toBe(all.length);
 	});
 });

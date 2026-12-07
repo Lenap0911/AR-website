@@ -35,9 +35,10 @@
 		if (stacked.current) return;
 		const scrolledPast = pinTop() - outer.getBoundingClientRect().top;
 		offset = trackOffset(scrolledPast, distance);
+		story.offset = offset;
 		story.progress = distance > 0 ? offset / distance : 0;
 		const list = panels();
-		const id =
+		const panel =
 			list[
 				currentPanel(
 					list.map((p) => p.offsetLeft),
@@ -45,7 +46,9 @@
 					window.innerWidth,
 					distance
 				)
-			]?.id;
+			];
+		// a panel can belong to a part without being its start, e.g. data-part="intro"
+		const id = panel?.dataset.part ?? panel?.id;
 		story.current = id && isPanelId(id) ? id : null;
 	}
 
@@ -53,6 +56,7 @@
 		if (stacked.current) {
 			height = undefined;
 			offset = 0;
+			story.offset = 0;
 			return;
 		}
 		distance = track.scrollWidth - window.innerWidth;
@@ -111,6 +115,7 @@
 			story.goTo = null;
 			story.current = null;
 			story.progress = 0;
+			story.offset = 0;
 		};
 	});
 

@@ -5,6 +5,7 @@
 export const storyPanels = [
 	{ id: 'intro', label: 'home' },
 	{ id: 'about', label: 'about' },
+	{ id: 'gallery', label: 'gallery' },
 	{ id: 'for-sale', label: 'for sale' },
 	{ id: 'portfolio', label: 'portfolio' },
 	{ id: 'commission', label: 'commission me' },
@@ -20,8 +21,10 @@ interface StoryState {
 	current: PanelId | null;
 	/** 0..1, how far along the story you are */
 	progress: number;
+	/** px the track is shifted left; panels that pin content (the gallery) follow it */
+	offset: number;
 	/** set while HorizontalStory is mounted */
 	goTo: ((id: PanelId) => void) | null;
 }
 
-export const story: StoryState = $state({ current: null, progress: 0, goTo: null });
+export const story: StoryState = $state({ current: null, progress: 0, offset: 0, goTo: null });

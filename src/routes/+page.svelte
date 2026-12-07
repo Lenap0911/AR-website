@@ -1,8 +1,9 @@
 <script lang="ts">
-	import SpikeHero from '#lib/components/SpikeHero.svelte';
+	import Hero from '#lib/components/Hero.svelte';
 	import ArtworkCard from '#lib/components/ArtworkCard.svelte';
 	import InquiryForm from '#lib/components/InquiryForm.svelte';
 	import HorizontalStory from '#lib/story/HorizontalStory.svelte';
+	import GalleryPanel from '#lib/gallery/GalleryPanel.svelte';
 
 	let { data } = $props();
 </script>
@@ -15,17 +16,14 @@
 	/>
 </svelte:head>
 
-<h1 class="sr-only">aileen roper — visual artist</h1>
-
 <HorizontalStory>
-	<section class="panel panel-intro" id="intro" aria-label="introduction">
-		<SpikeHero
-			title="aileen roper"
-			subtitle="visual artist — amsterdam, the netherlands & donegal, ireland"
-			level={2}
-		/>
-		<p class="scroll-hint" aria-hidden="true">scroll &rarr;</p>
-	</section>
+	<!-- draft intro text: aileen to rewrite -->
+	<Hero>
+		<p>paintings, pastels and ink, made by feel.</p>
+		<p>
+			faces and organic patterns turn up whether i invite them or not. this is where they end up.
+		</p>
+	</Hero>
 
 	<section class="panel panel-about" id="about" aria-labelledby="about-heading">
 		<div class="about-section">
@@ -53,6 +51,10 @@
 			</div>
 		</div>
 	</section>
+
+	{#if data.gallery.length}
+		<GalleryPanel artworks={data.gallery} />
+	{/if}
 
 	<section class="panel panel-works" id="for-sale" aria-labelledby="for-sale-heading">
 		<header class="panel-head">

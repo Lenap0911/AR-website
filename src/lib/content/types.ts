@@ -34,6 +34,8 @@ export interface SiteSettings {
 export interface ContentSource {
 	listForSale(): Promise<Artwork[]>;
 	listPortfolio(): Promise<Artwork[]>;
+	/** pieces hung in the 3D gallery on the home page, in hanging order */
+	listGallery(): Promise<Artwork[]>;
 	getArtwork(slug: string): Promise<Artwork | null>;
 	getContact(): Promise<ContactInfo>;
 	getSettings(): Promise<SiteSettings>;

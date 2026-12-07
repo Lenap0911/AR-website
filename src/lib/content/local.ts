@@ -83,6 +83,56 @@ const portfolio: readonly Artwork[] = [
 	}
 ];
 
+// The 3D gallery on the home page, hung left to right in this order.
+// When the artwork arrives: put each file in static/images/gallery/ and set `image`
+// (e.g. '/images/gallery/piece-1.jpg') plus the real title, medium and size.
+// `size` sets how big the piece hangs on the wall, so keep it in "width x height cm".
+// Add priceEur to show an "ask about this piece" link under its label.
+const gallery: readonly Artwork[] = [
+	{
+		slug: 'gallery-piece-1',
+		title: 'untitled i',
+		medium: 'oil on canvas',
+		size: '60 x 80 cm',
+		placeholderLabel: 'gallery piece 1'
+	},
+	{
+		slug: 'gallery-piece-2',
+		title: 'untitled ii',
+		medium: 'ink on paper',
+		size: '30 x 40 cm',
+		placeholderLabel: 'gallery piece 2'
+	},
+	{
+		slug: 'gallery-piece-3',
+		title: 'untitled iii',
+		medium: 'oil on board',
+		size: '90 x 70 cm',
+		placeholderLabel: 'gallery piece 3'
+	},
+	{
+		slug: 'gallery-piece-4',
+		title: 'untitled iv',
+		medium: 'pastel on paper',
+		size: '42 x 59.4 cm',
+		placeholderLabel: 'gallery piece 4'
+	},
+	{
+		slug: 'gallery-piece-5',
+		title: 'untitled v',
+		medium: 'mixed media',
+		size: '50 x 50 cm',
+		placeholderLabel: 'gallery piece 5'
+	},
+	{
+		slug: 'gallery-piece-6',
+		title: 'untitled vi',
+		medium: 'oil on canvas',
+		size: '100 x 70 cm',
+		placeholderLabel: 'gallery piece 6'
+	}
+];
+
 const contact: ContactInfo = { email: 'aileenroper02@gmail.com', instagram: 'dextail_' };
 
 // set portrait to '/images/portrait.jpg' once that file is in static/images
@@ -91,7 +141,9 @@ const settings: SiteSettings = { portrait: undefined };
 export const localSource: ContentSource = {
 	listForSale: async () => [...forSale],
 	listPortfolio: async () => [...portfolio],
-	getArtwork: async (slug) => [...forSale, ...portfolio].find((a) => a.slug === slug) ?? null,
+	listGallery: async () => [...gallery],
+	getArtwork: async (slug) =>
+		[...forSale, ...portfolio, ...gallery].find((a) => a.slug === slug) ?? null,
 	getContact: async () => ({ ...contact }),
 	getSettings: async () => ({ ...settings })
 };
