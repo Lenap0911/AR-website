@@ -5,7 +5,12 @@
 import { clamp } from '#lib/story/geometry.ts';
 
 /** Size used when an artwork has no (readable) size yet. */
-export const DEFAULT_SIZE_M = { width: 0.6, height: 0.8 } as const;
+export const DEFAULT_SIZE_M = { width: 0.825, height: 1.1 } as const;
+/**
+ * Shortest the longer side of a piece may be on the wall. Smaller pieces are scaled up (keeping
+ * their shape) so they read clearly from the camera instead of looking like stamps.
+ */
+export const MIN_LONG_SIDE_M = 1.1;
 /** Empty wall between two neighbouring paintings. */
 export const WALL_GAP_M = 1.1;
 /** Centre height of every painting, the usual museum hanging line. */
@@ -36,6 +41,16 @@ export function parseSizeM(size: string | undefined): SizeM | null {
  * as the default (so an unsized wide image cannot crowd its neighbours); else the default.
  */
 export function wallSize(size: string | undefined, imageAspect?: number): SizeM {
+	return atLeastMinimum(naturalWallSize(size, imageAspect));
+}
+
+/** Scales a size up, keeping its shape, until its longer side is MIN_LONG_SIDE_M. */
+function atLeastMinimum(size: SizeM): SizeM {
+	const scale = MIN_LONG_SIDE_M / Math.max(size.width, size.height);
+	return scale > 1 ? { width: size.width * scale, height: size.height * scale } : size;
+}
+
+function naturalWallSize(size: string | undefined, imageAspect?: number): SizeM {
 	const parsed = parseSizeM(size);
 	if (parsed) return parsed;
 	if (imageAspect && imageAspect > 0) {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
 	DEFAULT_SIZE_M,
+	MIN_LONG_SIDE_M,
 	cameraX,
 	focusIndex,
 	hangPositions,
@@ -34,13 +35,19 @@ describe('parseSizeM', () => {
 });
 
 describe('wallSize', () => {
-	it('prefers the stated size', () => {
-		expect(wallSize('40 x 50 cm', 3)).toEqual({ width: 0.4, height: 0.5 });
+	it('keeps the shape of the stated size, scaled up to the minimum', () => {
+		const size = wallSize('40 x 50 cm', 3);
+		expect(size.height).toBeCloseTo(MIN_LONG_SIDE_M);
+		expect(size.width / size.height).toBeCloseTo(0.8);
+	});
+
+	it('leaves stated sizes above the minimum alone', () => {
+		expect(wallSize('1.2 x 1.5 m')).toEqual({ width: 1.2, height: 1.5 });
 	});
 
 	it('falls back to the image shape, fitted inside a square of the default height', () => {
-		expect(wallSize(undefined, 2)).toEqual({ width: 0.8, height: 0.4 });
-		expect(wallSize(undefined, 0.5)).toEqual({ width: 0.4, height: 0.8 });
+		expect(wallSize(undefined, 2)).toEqual({ width: 1.1, height: 0.55 });
+		expect(wallSize(undefined, 0.5)).toEqual({ width: 0.55, height: 1.1 });
 	});
 
 	it('falls back to the default size', () => {

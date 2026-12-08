@@ -28,10 +28,10 @@
 
 	// the room matches the site: near-black, warm, with the light only where the work is
 	const ROOM = {
-		background: '#0e0d0b',
-		wall: '#1a1814',
-		floor: '#100f0d',
-		skirting: '#25221d'
+		background: '#0e0d0b', // the site's --bg-color
+		wall: '#0e0d0b',
+		floor: '#0e0d0b',
+		skirting: '#16140f'
 	} as const;
 
 	const CAMERA_DISTANCE_M = 2.7;
@@ -51,7 +51,7 @@
 	camera.position.set(0, EYE_HEIGHT_M, CAMERA_DISTANCE_M);
 
 	const rig = Array.from({ length: RIG_SIZE }, () => {
-		const light = new SpotLight('#fff3e0', 0, 0, 0.32, 0.65, 2);
+		const light = new SpotLight('#fff3e0', 0, 0, 0.4, 0.65, 2);
 		light.position.set(0, LIGHT_HEIGHT_M, LIGHT_OUT_M);
 		light.target.position.set(0, HANG_HEIGHT_M, 0);
 		light.castShadow = true;
@@ -105,20 +105,21 @@
 	<T is={light.target} />
 {/each}
 
-<!-- wall -->
-<T.Mesh position={[wallStart + wallLength / 2, 2, 0]} receiveShadow>
+<!-- wall and floor ignore the lights (basic, not tone-mapped) so they are exactly the site's
+     background colour; only the paintings are lit -->
+<T.Mesh position={[wallStart + wallLength / 2, 2, 0]}>
 	<T.PlaneGeometry args={[wallLength, 4]} />
-	<T.MeshStandardMaterial color={ROOM.wall} roughness={1} />
+	<T.MeshBasicMaterial color={ROOM.wall} toneMapped={false} />
 </T.Mesh>
 
 <!-- floor, with a skirting board where it meets the wall -->
-<T.Mesh position={[wallStart + wallLength / 2, 0, 3]} rotation.x={-Math.PI / 2} receiveShadow>
+<T.Mesh position={[wallStart + wallLength / 2, 0, 3]} rotation.x={-Math.PI / 2}>
 	<T.PlaneGeometry args={[wallLength, 6]} />
-	<T.MeshStandardMaterial color={ROOM.floor} roughness={0.75} />
+	<T.MeshBasicMaterial color={ROOM.floor} toneMapped={false} />
 </T.Mesh>
 <T.Mesh position={[wallStart + wallLength / 2, 0.05, 0.01]}>
 	<T.BoxGeometry args={[wallLength, 0.1, 0.02]} />
-	<T.MeshStandardMaterial color={ROOM.skirting} roughness={1} />
+	<T.MeshBasicMaterial color={ROOM.skirting} toneMapped={false} />
 </T.Mesh>
 
 {#each artworks as artwork, i (artwork.slug)}
