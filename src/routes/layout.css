@@ -1,0 +1,1290 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+/* Self-hosted fonts, SIL Open Font License (static/fonts/OFL.txt) */
+@font-face {
+	font-family: 'Patchwork';
+	src: url('/fonts/patchwork-regular.woff2') format('woff2');
+	font-display: swap;
+}
+@font-face {
+	font-family: 'Patchwork Rough';
+	src: url('/fonts/patchwork-rough.woff2') format('woff2');
+	font-display: swap;
+}
+@font-face {
+	font-family: 'Patchwork Fly';
+	src: url('/fonts/patchwork-fly.woff2') format('woff2');
+	font-display: swap;
+}
+/* Aileen's own handwriting, made for her (not OFL): from the OTF she supplied, as woff2 */
+@font-face {
+	font-family: 'Aileens Handwriting';
+	src: url('/fonts/aileens-handwriting.woff2?v=3') format('woff2');
+	font-display: swap;
+	/* it draws small for its size (short letters): scaled up so every font-size on the site reads */
+	size-adjust: 125%;
+}
+
+/*
+ * Site palette for Tailwind (bg-paper, text-ink, text-ink-dim, border-line, font-display ...).
+ * Still placeholder: pick colours + fonts with Aileen and change ONLY the values in :root below.
+ */
+@theme inline {
+	--color-paper: var(--bg-color);
+	--color-ink: var(--text-color);
+	--color-ink-dim: var(--muted-color);
+	--color-line: var(--border-color);
+	--font-sans: var(--font-main);
+	--font-display: var(--font-heading);
+
+	/* shadcn-svelte tokens (for components added with `npx shadcn-svelte add ...`) */
+	--radius-sm: var(--radius);
+	--radius-md: var(--radius);
+	--radius-lg: var(--radius);
+	--color-background: var(--bg-color);
+	--color-foreground: var(--text-color);
+	--color-card: var(--bg-color);
+	--color-card-foreground: var(--text-color);
+	--color-popover: var(--bg-color);
+	--color-popover-foreground: var(--text-color);
+	--color-primary: var(--text-color);
+	--color-primary-foreground: var(--bg-color);
+	--color-secondary: var(--surface-color);
+	--color-secondary-foreground: var(--text-color);
+	--color-muted: var(--surface-color);
+	--color-muted-foreground: var(--muted-color);
+	--color-accent: var(--accent-color);
+	--color-accent-foreground: var(--text-color);
+	--color-destructive: var(--error-color);
+	--color-border: var(--border-color);
+	--color-input: var(--border-color);
+	--color-ring: var(--text-color);
+}
+
+/* Tailwind's reset strips text margins; bring back the browser defaults the design was built on. */
+@layer base {
+	h1 {
+		margin: 0.67em 0;
+		font-size: 2em;
+	}
+	h2 {
+		margin: 0.83em 0;
+		font-size: 1.5em;
+	}
+	/* Patchwork has a single weight: never let the browser fake a bold or italic of it */
+	h1,
+	h2,
+	h3 {
+		font-family: var(--font-heading);
+		font-weight: 400;
+		/* Patchwork stays as designed: all lowercase, normal spacing. Capitals and the extra
+		   spacing are for the handwriting only */
+		text-transform: lowercase;
+		letter-spacing: normal;
+		word-spacing: normal;
+		font-synthesis: none;
+		letter-spacing: 0.01em;
+		line-height: 1.05;
+	}
+	p {
+		margin: 1em 0;
+		text-wrap: pretty;
+	}
+	::selection {
+		background: var(--accent-color);
+		color: var(--bg-color);
+	}
+	:focus-visible {
+		outline: 2px solid var(--accent-color);
+		outline-offset: 3px;
+	}
+}
+
+@layer components {
+	/* ==========================================================================
+	   Aileen Roper — site stylesheet
+	   Colors and fonts are deliberately left neutral/placeholder.
+	   Once you and Aileen pick a palette + typeface, change ONLY the
+	   variables below and it updates the whole site.
+	   ========================================================================== */
+
+	:root {
+		color-scheme: dark;
+		/* warm off-black ground, bone ink; one accent only */
+		--bg-color: #0e0d0b;
+		--surface-color: #171612; /* inputs, placeholders: one step up from the ground */
+		--text-color: #e6e1d6;
+		--muted-color: #8f897d;
+		--border-color: #2e2b26;
+		--accent-color: #a9d98d; /* acid green from references/design idea.jpeg; links, focus, progress */
+		--error-color: #ff8a73;
+		/* Aileen's handwriting for all text; it has no arrows (→ ←), which fall back to the next font */
+		--font-main: 'Aileens Handwriting', 'Segoe Print', 'Bradley Hand', cursive;
+		--font-heading: 'Patchwork', 'Aileens Handwriting', cursive;
+		--max-width: 1100px;
+		--radius: 0; /* square corners for shadcn components, matching the plain design */
+		--nav-h: 72px; /* the nav stays pinned; the story stage sits below it */
+	}
+
+	* {
+		box-sizing: border-box;
+	}
+
+	body {
+		margin: 0;
+		color: var(--text-color);
+		font-family: var(--font-main);
+		line-height: 1.5;
+		/* her handwriting runs its letters and words close: a little air keeps it readable */
+		letter-spacing: 0.02em;
+		word-spacing: 0.12em;
+		/* her font has one weight: never fake a bold or italic, it smudges the strokes together */
+		font-synthesis: none;
+		background-color: var(--bg-color);
+		overflow-x: hidden; /* the spike-hero graphic bleeds past the right edge */
+	}
+
+	a {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	img {
+		max-width: 100%;
+		display: block;
+	}
+
+	.wrap {
+		max-width: var(--max-width);
+		margin: 0 auto;
+		padding: 0 24px;
+	}
+
+	/* ---------- Navbar ---------- */
+
+	.navbar {
+		position: sticky;
+		top: 0;
+		z-index: 10;
+		min-height: var(--nav-h);
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 16px 24px;
+		background: color-mix(in srgb, var(--bg-color) 82%, transparent);
+		backdrop-filter: blur(6px);
+	}
+
+	.navbar .logo {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		font-size: 0.9rem;
+		font-weight: 600;
+	}
+
+	.navbar .logo img {
+		height: 40px;
+		width: auto;
+	}
+
+	.nav-links {
+		display: flex;
+		gap: 24px;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		font-size: 0.9rem;
+	}
+
+	.nav-links a:hover {
+		text-decoration: underline;
+	}
+
+	.nav-toggle {
+		display: none;
+		background: none;
+		border: 1px solid var(--border-color);
+		font: inherit;
+		padding: 6px 10px;
+		cursor: pointer;
+	}
+
+	@media (max-width: 640px) {
+		.nav-toggle {
+			display: block;
+		}
+		.nav-links {
+			display: none;
+			flex-direction: column;
+			gap: 12px;
+			width: 100%;
+			padding: 16px 0 0;
+		}
+		.nav-links.open {
+			display: flex;
+		}
+		.navbar {
+			flex-wrap: wrap;
+		}
+	}
+
+	/* ---------- Placeholder image box (used until real photos exist) ---------- */
+
+	.placeholder-img {
+		width: 100%;
+		aspect-ratio: 4 / 5;
+		background: repeating-linear-gradient(
+			45deg,
+			var(--surface-color),
+			var(--surface-color) 10px,
+			var(--bg-color) 10px,
+			var(--bg-color) 20px
+		);
+		border: 1px solid var(--border-color);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		color: var(--muted-color);
+		font-size: 0.85rem;
+		text-align: center;
+		padding: 12px;
+	}
+
+	/* ---------- Spike hero (used above the fold on every page) ----------
+	   png2-spike.PNG is already rotated 90deg (baked in as a real file —
+	   see images/png2-spike.PNG), so this is just a plain image sized by
+	   its own aspect ratio. .spike-text sits at a fixed % measured off the
+	   source artwork itself — it's the empty notch between two of the
+	   shape's spikes — so each page's heading nests in that gap instead of
+	   sitting under the ink or the navbar. .spike-visual is sized/positioned
+	   relative to the same .wrap column as the rest of the page (not the
+	   raw viewport), so it stays anchored near the content on wide
+	   monitors instead of drifting off toward the right edge. */
+
+	.spike-hero {
+		position: relative;
+		padding-top: 16px;
+	}
+
+	.spike-visual {
+		position: relative;
+		width: min(89%, 1115px); /* ~3% smaller than the previous 92%/1150px */
+		margin: 0 -24px 0 auto; /* hug the wrap's right edge and bleed past it slightly */
+	}
+
+	.spike-visual img {
+		display: block;
+		width: 100%;
+		height: auto; /* the file is already rotated — no CSS transform needed */
+		pointer-events: none;
+	}
+
+	.spike-text {
+		/* anchored by its RIGHT edge at the notch (the crook between the left
+	     wing and the lower spike) instead of centered on it, and given a
+	     fixed width rather than a % of the image — so the heading is free
+	     to grow leftward, past the png's own edge, and stay on one line
+	     instead of being squeezed to fit inside the notch. */
+		position: absolute;
+		top: 50.5%;
+		right: 63.2%;
+		transform: translateY(-50%);
+		width: 560px; /* wide enough for the subtitle to stay on one line; grows
+	                    leftward (text-align: right) so it sticks out past the
+	                    png a bit further than before */
+		text-align: right;
+	}
+
+	.spike-text .spike-title {
+		font-family: var(--font-heading);
+		text-transform: lowercase;
+		letter-spacing: normal;
+		word-spacing: normal;
+		font-size: clamp(1.3rem, 3.2vw, 2.5rem);
+		line-height: 1.1;
+		margin: 0 0 6px;
+		white-space: nowrap; /* one line, even if that means overflowing past the png */
+	}
+
+	.spike-text p {
+		color: var(--muted-color);
+		font-size: clamp(0.7rem, 1.1vw, 1rem);
+		line-height: 1.3;
+		margin: 0;
+		white-space: nowrap; /* one line, matching the heading */
+	}
+
+	@media (max-width: 640px) {
+		/* the notch is too small to hold readable text at phone widths —
+	     fall back to a small decorative graphic with the heading in
+	     normal flow underneath it, rather than crammed into the gap */
+		.spike-hero {
+			padding: 16px 24px 0;
+		}
+		.spike-visual {
+			width: 58%; /* ~3% smaller than the previous 60% */
+			margin: 0 -12px 12px auto;
+		}
+		.spike-text {
+			position: static;
+			transform: none;
+			width: auto;
+			text-align: left;
+		}
+		.spike-text .spike-title {
+			font-size: 1.6rem;
+			white-space: normal;
+		}
+		.spike-text p {
+			font-size: 0.85rem;
+			white-space: normal;
+		}
+	}
+
+	/* ---------- Contact block (reused on home + commission page) ---------- */
+
+	.contact-block {
+		border-top: 1px solid var(--border-color);
+		padding: 48px 0;
+		text-align: center;
+	}
+
+	.contact-block h2 {
+		font-size: 1rem;
+		margin-bottom: 16px;
+	}
+
+	.contact-block .details {
+		display: flex;
+		justify-content: center;
+		gap: 32px;
+		flex-wrap: wrap;
+		color: var(--muted-color);
+	}
+
+	/* ---------- Card grid (for-sale + portfolio pages) ---------- */
+
+	.card-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+		gap: 32px;
+		padding: 24px 0 80px;
+	}
+
+	.card {
+		overflow: hidden;
+	}
+
+	.card .placeholder-img,
+	.card img {
+		transition: transform 0.25s ease;
+	}
+
+	/* subtle "push out" hover, nodding to the portfolio inspiration site */
+	.card:hover .placeholder-img,
+	.card:hover img {
+		transform: translateY(-4px);
+	}
+
+	.card .caption {
+		margin-top: 10px;
+		font-size: 0.85rem;
+	}
+
+	.card .caption .title {
+		font-weight: 600;
+	}
+
+	.card .caption .meta {
+		color: var(--muted-color);
+	}
+
+	/* ---------- Commission form ---------- */
+
+	.form-page {
+		padding: 24px 0 80px;
+	}
+
+	form.commission-form {
+		display: grid;
+		gap: 24px;
+		max-width: 640px;
+		margin-top: 24px;
+	}
+
+	.field {
+		display: grid;
+		gap: 6px;
+	}
+
+	.field label {
+		font-size: 1.05rem;
+		letter-spacing: 0.03em;
+	}
+
+	.field small {
+		color: var(--muted-color);
+		font-size: 0.9rem;
+		line-height: 1.4;
+	}
+
+	.field input,
+	.field select,
+	.field textarea {
+		font: inherit;
+		font-size: 1.05rem;
+		letter-spacing: 0.03em;
+		padding: 10px 12px;
+		border: 1px solid var(--border-color);
+		background: var(--surface-color);
+		color: var(--text-color);
+	}
+
+	.field textarea {
+		resize: vertical;
+		min-height: 120px;
+	}
+
+	/* reference images: the real file input is hidden (but still focusable); the label is the button */
+	.file-pick {
+		position: relative;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 12px;
+	}
+
+	.field .file-input {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		border: 0;
+		opacity: 0;
+		overflow: hidden;
+	}
+
+	.field .file-button {
+		padding: 10px 18px;
+		border: 1px solid var(--border-color);
+		background: var(--surface-color);
+		cursor: pointer;
+		transition: border-color 0.2s ease;
+	}
+
+	.field .file-button:hover,
+	.file-input:focus-visible + .file-button {
+		border-color: var(--accent-color);
+	}
+
+	.file-input:focus-visible + .file-button {
+		outline: 2px solid var(--accent-color);
+		outline-offset: 2px;
+	}
+
+	.file-names {
+		color: var(--muted-color);
+		font-size: 0.9rem;
+		overflow-wrap: anywhere;
+	}
+
+	.commission-form button {
+		justify-self: start;
+		font: inherit;
+		padding: 12px 24px;
+		border: 1px solid var(--text-color);
+		background: var(--text-color);
+		color: var(--bg-color);
+		cursor: pointer;
+	}
+
+	.form-note {
+		color: var(--muted-color);
+		font-size: 0.8rem;
+		margin-top: 8px;
+	}
+
+	/* ---------- Footer ---------- */
+
+	footer {
+		text-align: center;
+		padding: 24px;
+		color: var(--muted-color);
+		font-size: 0.75rem;
+	}
+
+	/* ---------- Added with the SvelteKit move ---------- */
+
+	.nav-links a[aria-current] {
+		text-decoration: underline;
+	}
+
+	.field .error {
+		color: var(--error-color);
+		font-size: 0.8rem;
+	}
+
+	.field [aria-invalid='true'] {
+		border-color: var(--error-color);
+	}
+
+	/* off-screen honeypot field: people never see it, bots fill it in */
+	.hp {
+		position: absolute;
+		left: -10000px;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+	}
+
+	.form-status {
+		max-width: 640px;
+		padding: 16px;
+		border: 1px solid var(--border-color);
+	}
+
+	.form-status.error {
+		border-color: var(--error-color);
+		color: var(--error-color);
+	}
+
+	.card .enquire {
+		font-size: 0.8rem;
+		color: var(--muted-color);
+		text-decoration: underline;
+	}
+
+	.commission-form button:disabled {
+		opacity: 0.6;
+		cursor: wait;
+	}
+
+	/* ---------- One-page horizontal story (home) ----------
+	   The page scrolls vertically; the stage is pinned under the nav and the track slides
+	   sideways in step (see src/lib/story/HorizontalStory.svelte). Each .panel is a "page". */
+
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	.story-stage {
+		position: sticky;
+		top: var(--nav-h);
+		height: calc(100svh - var(--nav-h));
+		overflow: clip; /* clip, not hidden: nothing may scroll this box sideways behind our back */
+	}
+
+	.story-track {
+		display: flex;
+		width: max-content;
+		height: 100%;
+		will-change: transform;
+	}
+
+	.story .panel {
+		flex: none;
+		position: relative;
+		height: 100%;
+		padding: 24px 6vw 40px;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: 24px;
+	}
+
+	.panel-head h2 {
+		font-size: clamp(1.3rem, 2.4vw, 2rem);
+		margin: 0 0 4px;
+	}
+
+	.panel-head p {
+		margin: 0;
+		color: var(--muted-color);
+	}
+
+	.scroll-hint {
+		position: absolute;
+		left: 6vw;
+		bottom: 32px;
+		margin: 0;
+		color: var(--muted-color);
+		font-size: 0.85rem;
+		animation: nudge 2.4s ease-in-out infinite;
+	}
+
+	@keyframes nudge {
+		50% {
+			transform: translateX(8px);
+		}
+	}
+
+	/* artworks line up in a row, sized by screen height */
+	.card-row {
+		display: flex;
+		gap: 32px;
+	}
+
+	.card-row .card {
+		width: clamp(170px, calc((100svh - var(--nav-h)) * 0.42), 320px);
+		flex: none;
+	}
+
+	.panel-commission {
+		width: min(1100px, 100vw);
+	}
+
+	.panel-commission .commission-form {
+		display: block;
+		columns: 2 280px;
+		column-gap: 48px;
+		max-width: none;
+		margin-top: 0;
+	}
+
+	.panel-commission .commission-form > * {
+		break-inside: avoid;
+		margin-bottom: 22px;
+	}
+
+	.panel-commission .field textarea {
+		min-height: 100px;
+	}
+
+	.panel-contact {
+		width: min(900px, 100vw);
+		align-items: center;
+		text-align: center;
+	}
+
+	.panel-contact h2 {
+		font-size: clamp(2rem, 6vw, 5rem);
+		margin: 0;
+	}
+
+	.panel-contact .details {
+		display: flex;
+		gap: 32px;
+		flex-wrap: wrap;
+		justify-content: center;
+	}
+
+	.panel-contact .details a {
+		text-decoration: underline;
+	}
+
+	.panel-contact .copyright {
+		position: absolute;
+		bottom: 16px;
+		color: var(--muted-color);
+		font-size: 0.75rem;
+	}
+
+	.story-progress {
+		position: fixed;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		height: 3px;
+		z-index: 10;
+	}
+
+	.story-progress div {
+		height: 100%;
+		background: var(--text-color);
+		transform-origin: left;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.scroll-hint {
+			animation: none;
+		}
+	}
+
+	/* phones: no sideways story, the parts simply stack */
+	@media (max-width: 640px) {
+		.story-stage {
+			position: static;
+			height: auto;
+			overflow: visible;
+		}
+		.story-track {
+			flex-direction: column;
+			width: auto;
+		}
+		.story .panel {
+			width: auto;
+			height: auto;
+			padding: 48px 24px;
+		}
+		.scroll-hint {
+			display: none;
+		}
+		.card-row {
+			flex-wrap: wrap;
+			gap: 24px;
+		}
+		.card-row .card {
+			width: calc(50% - 12px);
+		}
+		.panel-contact .copyright {
+			position: static;
+		}
+	}
+
+	/* ---------- Dark theme details ---------- */
+
+	/* photocopy grain over everything: fixed, never catches clicks */
+	body::after {
+		content: '';
+		position: fixed;
+		inset: 0;
+		z-index: 30;
+		pointer-events: none;
+		opacity: 0.07;
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -0.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+	}
+
+	/* the logo and older ink drawings are black on transparent: flip them to bone ink */
+	.navbar .logo img {
+		filter: invert(0.9) sepia(0.15);
+	}
+
+	/* graphic 1: black ink turned into a dark warm grey, so it reads as texture, not a second hero */
+	.ink-texture img {
+		filter: invert(0.32) sepia(0.35);
+	}
+
+	.navbar .logo span {
+		font-family: var(--font-heading);
+		text-transform: lowercase;
+		letter-spacing: normal;
+		word-spacing: normal;
+		font-size: 1.15rem;
+	}
+
+	/* the nav speaks in the main font too */
+	.nav-links,
+	.nav-toggle {
+		font-family: var(--font-heading);
+		text-transform: lowercase;
+		letter-spacing: normal;
+		word-spacing: normal;
+	}
+
+	.nav-links {
+		font-size: 1rem;
+	}
+
+	/* patchwork's descenders are short: drop the underline a little so it doesn't touch the letters */
+	.nav-links a:hover,
+	.nav-links a[aria-current] {
+		text-underline-offset: 0.25em;
+	}
+
+	a {
+		transition: color 0.2s ease;
+	}
+
+	.nav-links a:hover,
+	.nav-links a[aria-current],
+	.card .enquire:hover,
+	.panel-contact .details a:hover {
+		color: var(--accent-color);
+	}
+
+	.commission-form button {
+		transition:
+			background-color 0.2s ease,
+			transform 0.1s ease;
+	}
+
+	.commission-form button:hover:not(:disabled) {
+		background: var(--accent-color);
+		border-color: var(--accent-color);
+	}
+
+	.commission-form button:active:not(:disabled) {
+		transform: translateY(1px);
+	}
+
+	.field input::placeholder,
+	.field textarea::placeholder {
+		color: var(--muted-color);
+		opacity: 0.7;
+	}
+
+	/* ---------- Hero: the story opens on graphic 2, graphic 1 melts in from the right ---------- */
+
+	.story .panel-hero,
+	.story .panel-hero-ink {
+		padding: 0;
+		display: block;
+	}
+
+	.panel-hero {
+		position: relative;
+		width: 100vw;
+		z-index: 2;
+	}
+
+	/* the artboard is mostly empty margin: fill the panel and let the figure carry it */
+	.panel-hero picture,
+	.panel-hero-ink picture {
+		position: absolute;
+		inset: 0;
+	}
+
+	.panel-hero img,
+	.panel-hero-ink img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.panel-hero picture {
+		/* fade out on the right, where graphic 1 comes in underneath */
+		mask-image: linear-gradient(to right, #000 72%, transparent);
+	}
+
+	.panel-hero picture img {
+		/* show the whole artboard: cover cropped the top of the figure under the nav on wide screens */
+		object-fit: contain;
+		animation: hero-drift 18s ease-in-out infinite alternate;
+	}
+
+	@keyframes hero-drift {
+		from {
+			transform: translate3d(0, 0, 0) rotate(0deg);
+		}
+		to {
+			transform: translate3d(0, -1.5%, 0) rotate(-1.2deg);
+		}
+	}
+
+	/* the name, set off-centre against the figure rather than above it */
+	.hero-name {
+		position: absolute;
+		left: 6vw;
+		bottom: 9svh;
+		margin: 0;
+		font-size: clamp(3rem, min(9vw, 17svh), 8.5rem);
+		line-height: 0.9;
+		z-index: 2;
+	}
+
+	/* one line, in a strip above the figure (.hero-art starts below it) */
+	.hero-tag {
+		position: absolute;
+		right: 6vw;
+		top: 0.9rem;
+		margin: 0;
+		white-space: nowrap;
+		color: var(--muted-color);
+		font-size: 0.85rem;
+		text-align: right;
+		z-index: 2;
+	}
+
+	.panel-hero .scroll-hint {
+		left: auto;
+		right: 6vw;
+		z-index: 2;
+	}
+
+	/* the studio: graphic 1 slides under the right edge of the hero as a dark texture, at its own
+	   shape; aileen stands over its right end, the text beside her. Lengths are in --h, the stage
+	   height, so the layout keeps its proportions on any screen. */
+	.panel-hero-ink {
+		--h: calc(100svh - var(--nav-h));
+		position: relative;
+		width: calc(var(--h) * 2.25); /* room for the light's tendrils past her */
+		margin-left: -24vw;
+		z-index: 1;
+	}
+
+	/* graphic 1 and its intro layers share one 16:9 frame, faded out at both ends */
+	.ink-art {
+		position: absolute;
+		inset: 0 auto 0 0;
+		width: calc(var(--h) * 1.78);
+		mask-image: linear-gradient(
+			to right,
+			transparent,
+			#000 22vw,
+			#000 calc(100% - var(--h) * 0.3),
+			transparent
+		);
+	}
+
+	/* the glow's colours, but only on the ink's strokes: colour where the ink is, near its source,
+	   the plain grey ink further out (the glow image is masked by graphic 1's own shape) */
+	.ink-glow {
+		position: absolute;
+		inset: 0;
+		background: url('/images/graphics/studio/glow-1920.webp') center / cover no-repeat;
+		mask: url('/images/graphics/graphic-1-1920.webp') center / cover no-repeat;
+		pointer-events: none;
+	}
+
+	/* light rising from her hands, as if she were working magic (scripts/build-magic-light.mjs).
+	   The image's core is at 42% 80%; the box puts it between her hands (the portrait starts at
+	   1.0 --h, 0.04 --h down, and is 0.46 --h wide, hands at about 46% 67% of it), and its tendrils curl out
+	   over the ink and past her. */
+	.panel-hero-ink .studio-magic {
+		position: absolute;
+		top: calc(var(--h) * -0.077);
+		left: calc(var(--h) * 0.496);
+		width: calc(var(--h) * 1.7);
+		height: calc(var(--h) * 0.95);
+		mix-blend-mode: screen;
+		opacity: 0.9;
+		pointer-events: none;
+		z-index: 2;
+		transform-origin: 42% 80%;
+	}
+
+	/* black and white, while the studio's colour is switched off (SHOW_COLOUR in Hero.svelte) */
+	.panel-hero-ink .studio-magic.mono {
+		filter: grayscale(1);
+	}
+
+	/* aileen, over the right end of graphic 1, set a little down from the nav so her hair has room;
+	   she comes forward as the story reaches her */
+	.studio-portrait {
+		position: absolute;
+		top: calc(var(--h) * 0.04);
+		left: calc(var(--h) * 1);
+		margin: 0;
+		height: calc(var(--h) * 0.96);
+		aspect-ratio: 763 / 1600;
+		z-index: 1;
+	}
+
+	.panel-hero-ink .studio-portrait img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+		object-position: 50% 50%;
+	}
+
+	.studio-portrait.reveal-pending {
+		opacity: 0;
+		scale: 1.04;
+		filter: blur(10px);
+		transition:
+			opacity 1.6s ease-out,
+			scale 2.4s cubic-bezier(0.2, 0.6, 0.2, 1),
+			filter 1.6s ease-out;
+	}
+
+	.studio-portrait.reveal-pending.in-view {
+		opacity: 1;
+		scale: 1;
+		filter: none;
+	}
+
+	/* the growing ink of the intro (src/lib/components/InkGrow.svelte): drawn over the picture with
+	   the same fit and tint; once it is ready the picture underneath steps aside */
+	.ink-art .ink-grow {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		filter: invert(0.32) sepia(0.35); /* the same tint as .ink-texture */
+		visibility: hidden;
+	}
+
+	.ink-art .ink-grow.ready {
+		visibility: visible;
+	}
+
+	.ink-art:has(.ink-grow.ready) picture {
+		opacity: 0;
+	}
+
+	/* intro text: two holders set into open patches of graphic 1, left of the portrait (which
+	   starts at 1.0 --h). Positions are in --h along the ink and % of its height; the ink's left
+	   ~0.4 --h lies under the hero's fade, so the text starts after that. */
+	.hero-intro {
+		position: absolute;
+		inset: 0;
+		z-index: 3;
+		pointer-events: none;
+		font-size: clamp(0.95rem, 1.2vw, 1.15rem);
+		line-height: 1.6;
+	}
+
+	.hero-intro p {
+		position: absolute;
+		margin: 0;
+		pointer-events: auto;
+		/* a dark halo keeps the text readable where it crosses ink */
+		text-shadow:
+			0 0 12px var(--bg-color),
+			0 0 4px var(--bg-color);
+	}
+
+	/* the open patch above the middle of the ink */
+	.hero-intro .intro-first {
+		left: calc(var(--h) * 0.47);
+		top: 12%;
+		max-width: min(30ch, calc(var(--h) * 0.4));
+	}
+
+	/* the open patch below it, set a little further right */
+	.hero-intro .intro-second {
+		left: calc(var(--h) * 0.54);
+		top: 47%;
+		max-width: min(34ch, calc(var(--h) * 0.42));
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.panel-hero picture img {
+			animation: none;
+		}
+	}
+
+	/* ---------- Intro (home page, on every load) ----------
+	   0-0.7s: only the eyes, close up in the dark. 0.7-3s: the view pulls back while the figure
+	   builds up around them in its own drawing order (torn outline first, then the greys filling in
+	   towards the middle; layers from scripts/build-hero-intro.mjs). ~2.6s: nav, name and tag fade
+	   in. ~2.4-4.2s: graphic 1 grows out from one ink patch beside it (InkGrow.svelte;
+	   phones: a wipe), then its strokes take on the glow's colours (ink-glow). The intro text types itself in, word by word, when it scrolls into view.
+	   Skipped for reduced motion. */
+
+	.hero-art {
+		position: absolute;
+		inset: 2.75rem 0 0; /* the top strip is the tag's */
+	}
+
+	.hero-art .hero-layer {
+		display: none; /* only used by the intro below */
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+		pointer-events: none;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		body:has(.panel-hero) .navbar,
+		.hero-name,
+		.hero-tag,
+		.panel-hero .scroll-hint {
+			animation: intro-fade-in 0.9s ease-out 2.6s both;
+		}
+
+		/* the light at her hands pulses gently, like something alive */
+		.panel-hero-ink .studio-magic {
+			animation: magic-pulse 7s ease-in-out infinite alternate;
+		}
+
+		/* the glow rises in the ink once it has grown, then slowly breathes and shifts colour */
+		.ink-glow {
+			animation:
+				intro-show 1.6s ease-out 3.6s both,
+				glow-breathe 11s ease-in-out 5.2s infinite alternate;
+		}
+
+		/* graphic 1 wipes in from the left: on phones, or wherever the growing ink cannot run */
+		.panel-hero-ink picture {
+			animation: intro-wipe 1.6s cubic-bezier(0.65, 0, 0.35, 1) 3s both;
+		}
+
+		/* the intro text, word by word, once it is on screen (src/lib/components/reveal-words.ts) */
+		.reveal-pending .reveal-word {
+			opacity: 0;
+			filter: blur(3px);
+			transition:
+				opacity 0.4s ease-out,
+				filter 0.4s ease-out;
+			transition-delay: calc(var(--i) * 70ms);
+		}
+
+		.reveal-pending.revealed .reveal-word {
+			opacity: 1;
+			filter: none;
+		}
+	}
+
+	/* the eyes and the pull-back are framed on the landscape artboard: wider screens only */
+	@media (prefers-reduced-motion: no-preference) and (min-width: 641px) {
+		/* pull back from the eyes, then settle into the slow drift the figure has on other screens */
+		.hero-art {
+			transform-origin: 51.7% 31%; /* between the eyes */
+			animation:
+				intro-pull-back 3.2s cubic-bezier(0.55, 0, 0.2, 1) both,
+				hero-drift 18s ease-in-out 3.2s infinite alternate;
+		}
+
+		.hero-art .hero-layer {
+			display: block;
+		}
+
+		/* eyes first, alone */
+		.hero-eyes {
+			animation: intro-show 0.7s ease-out both;
+		}
+
+		/* each frame draws more of the figure on top of the last; the last one is the whole figure
+		   and stays, so nothing is swapped in at the end that could sit a little off */
+		.hero-build {
+			animation: intro-show 0.5s ease-out calc(0.45s + var(--step) * 0.36s) both;
+		}
+
+		/* the ordinary picture stays for its alt text, unseen: the frames above replace it */
+		.hero-art picture {
+			opacity: 0;
+		}
+
+	}
+
+	/* starts with the eyes moved to the middle of the screen (the origin sits between them) */
+	@keyframes intro-pull-back {
+		from {
+			transform: translate(-1.7%, 19%) scale(3.8);
+		}
+		22% {
+			transform: translate(-1.7%, 19%) scale(3.6);
+		}
+		to {
+			transform: none;
+		}
+	}
+
+	@keyframes intro-show {
+		from {
+			opacity: 0;
+		}
+		to {
+			opacity: 1;
+		}
+	}
+
+	@keyframes magic-pulse {
+		from {
+			scale: 1;
+			opacity: 0.9;
+		}
+		to {
+			scale: 1.035;
+			opacity: 0.72;
+		}
+	}
+
+	@keyframes glow-breathe {
+		from {
+			opacity: 1;
+			filter: hue-rotate(0deg);
+		}
+		to {
+			opacity: 0.75;
+			filter: hue-rotate(-24deg);
+		}
+	}
+
+	@keyframes intro-fade-in {
+		from {
+			opacity: 0;
+		}
+	}
+
+	@keyframes intro-wipe {
+		from {
+			clip-path: inset(0 100% 0 0);
+		}
+		to {
+			clip-path: inset(0 0 0 0);
+		}
+	}
+
+	/* phones: the story stacks, so graphic 1 lies underneath graphic 2 */
+	@media (max-width: 640px) {
+		.story .panel-hero {
+			height: 75svh;
+		}
+		/* portrait screens: zoom into the figure instead of showing the whole landscape artboard */
+		.panel-hero picture img {
+			object-fit: cover;
+			object-position: 52% 45%;
+			transform-origin: 52% 45%;
+			scale: 1.5;
+		}
+		.panel-hero picture {
+			mask-image: linear-gradient(to bottom, #000 70%, transparent);
+		}
+		.hero-tag {
+			top: 12px;
+			left: 24px;
+			right: 24px;
+			white-space: normal;
+		}
+		.hero-name {
+			left: 24px;
+			bottom: 4svh;
+		}
+		.story .panel-hero-ink {
+			width: auto;
+			height: auto;
+			min-height: 60svh;
+			margin: -15svh 0 0;
+			padding: 30svh 24px 48px;
+		}
+		.ink-art {
+			mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 80%, transparent);
+		}
+		.ink-art {
+			width: auto;
+			inset: 0;
+		}
+		.panel-hero-ink .ink-art img {
+			object-position: 30% 50%;
+		}
+		.ink-glow {
+			background-position: 30% 50%;
+			mask-position: 30% 50%;
+		}
+		.panel-hero-ink .studio-magic {
+			display: none;
+		}
+		.studio-portrait {
+			position: relative;
+			top: auto;
+			left: auto;
+			width: min(80%, 360px);
+			height: auto;
+			margin: 0 auto 32px;
+		}
+		.hero-intro {
+			position: relative;
+			inset: auto;
+		}
+		.hero-intro p {
+			position: static;
+			max-width: none;
+			margin: 0 0 1em;
+		}
+	}
+}
+
+/* the gallery piece flying between the wall and the full-screen view (src/lib/gallery/morph.ts);
+   the rest of the page cross-fades a little faster underneath it */
+::view-transition-group(artwork) {
+	animation-duration: 0.55s;
+	animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: 0.35s;
+}

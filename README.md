@@ -1,90 +1,115 @@
-# Aileen Roper — Artist Website (Skeleton / Work in Progress)
+# aileen roper — artist website
 
-This is a bare-bones, working skeleton for Aileen's site. It is not final —
-colors, fonts, and real images still need to be added together with Aileen.
-Everything below explains what exists, what's a placeholder, and what's left
-to do, so you can hand this over to her (or an AI) as a shared brief.
+SvelteKit site for Aileen Roper (visual artist). Same stack as the pattern-soundsystem repo:
+**SvelteKit 3 + Svelte 5 + TypeScript + Vite 8**, **three.js + Threlte** for 3D, **Tailwind 4 + shadcn-svelte**
+for styling, **Neon** (Postgres) + **Resend** for inquiries, **Zod** for validation, deployed on **Vercel**.
+Content is set up so it can move to **Sanity CMS** later.
 
----
+## Run it
 
-## 1. Design direction (pulled from Aileen's inspiration PDF)
-
-- Simple, clean layout. No decoration for its own sake.
-- Lowercase text throughout (nav, headings, labels).
-- A small logo/name in the corner of the nav — but a **large, off-centre
-  heading** on the homepage itself (like the "kunal sharad" example).
-- Portfolio/for-sale pages: a grid of simple cards, each labeled with just a
-  title + a couple of details (medium, size) — like the "Ugnė Becker" example.
-  A subtle hover effect (image nudges outward) nods to that same reference.
-- About/home text sits next to a photo, plain and unstyled (no boxes, no
-  shadows) — like the "Ugnė Becker" about page.
-- No color palette or custom fonts have been chosen yet — this is intentional,
-  see `css/style.css` for where to add them once decided with Aileen.
-
-## 2. Folder structure
-
-```
-artist-website/
-├── index.html          → Home page (about + intro + contact)
-├── for-sale.html        → Available/for-sale artworks
-├── portfolio.html        → Full past-work portfolio
-├── commission.html       → "Commission me" page + form
-├── css/
-│   └── style.css        → All styling. Colors/fonts are CSS variables at the top.
-├── js/
-│   └── main.js           → Small bits of interactivity (nav toggle, hover effect)
-├── images/
-│   └── (empty — see below)
-└── README.md             → This file
+```bash
+npm install
+cp .env.example .env    # fill in what you have; the site runs without any of it
+                        # (values that ARE set are checked at startup, see src/env.ts)
+npm run dev             # http://localhost:5173
 ```
 
-Every page is a plain `.html` file — no build tools, no frameworks. Open
-`index.html` directly in a browser to preview, or deploy the whole folder
-to Vercel as a static site.
+| Command          | What it does                                  |
+| ---------------- | --------------------------------------------- |
+| `npm run dev`    | dev server with hot reload                    |
+| `npm test`       | unit tests (Vitest)                           |
+| `npm run check`  | Svelte + TypeScript type check                |
+| `npm run format` | Prettier                                      |
+| `npm run build`  | production build (see the Windows note below) |
 
-## 3. Images you need to drop in `/images`
+> **Windows:** `npm run build` ends with an `EPERM ... symlink` error from the Vercel adapter unless
+> Windows Developer Mode is on. The site itself has built fine at that point; Vercel builds on Linux and is
+> not affected.
 
-Rename your files to match exactly (or update the `src=` in the HTML if you'd
-rather keep your own filenames):
+> **After pulling changes that touch `package.json`:** stop `npm run dev`, run `npm install`, start it again.
+> A dev server that was already running keeps the old packages loaded and shows errors.
 
-| Expected filename       | What it is                                  |
-|--------------------------|----------------------------------------------|
-| `logo.png`               | png1 — small logo, used in the navbar        |
-| `background.jpg`         | png2 — background image, used site-wide      |
-| `portrait.jpg`           | png3 — photo of Aileen, used on the homepage |
-| `artwork-1.jpg` … `artwork-5.jpg` | Placeholder artwork photos for the "for sale" page |
-| `portfolio-1.jpg` … `portfolio-5.jpg` | Placeholder artwork photos for the portfolio page |
+## Where things are
 
-Until real files are added, the placeholders show a simple gray box with a
-label, so you can see the layout without broken image icons.
+```
+src/
+├── routes/                    → one folder per page
+│   ├── +page.svelte           → THE site: one horizontal story (intro → about → for sale →
+│   │                            portfolio → commission → contact)
+│   ├── for-sale/, portfolio/  → old links, redirect to /#for-sale and /#portfolio
+│   ├── commission/            → form action (+ a plain backup page for browsers without JavaScript)
+│   ├── inquire/               → "ask about this piece" form (/inquire?artwork=<slug>)
+│   ├── lab/                   → 3D sandbox (not in the nav)
+│   ├── +layout.svelte         → nav + footer around every page
+│   └── layout.css             → ALL styling. Colours/fonts are the variables in :root
+├── lib/
+│   ├── content/               → artworks + contact info (swap for Sanity here, see its README)
+│   ├── inquiry/               → form schema (Zod), email template, submit flow (+ tests)
+│   ├── server/                → Neon + Resend code (never sent to the browser)
+│   ├── story/                 → the horizontal scroll (HorizontalStory.svelte + the list of parts)
+│   ├── three/                 → Threlte 3D components
+│   └── components/            → Nav, SpikeHero, ArtworkCard, InquiryForm, ...
+static/images/                 → logo (png1), spike graphic (png2), later the artwork photos
+db/schema.sql                  → creates the inquiries table in Neon
+```
 
-## 4. What's already filled in
+## The horizontal story
 
-- Homepage bio text — copied directly from Aileen's draft in the PDF
-  (marked "(not finished)" — replace once she finishes it).
-- Contact info — `aileenroper02@gmail.com` / `@dextail_` (Instagram), used on
-  both the homepage and commission page.
-- 5 example cards on `for-sale.html` and `portfolio.html` with made-up names,
-  mediums, and measurements — just so you can see the grid. Swap in real
-  work whenever it's ready.
-- Commission form fields, inspired by the Winkworth Art commission form:
-  name, email, preferred medium, size, budget range, deadline, description,
-  and a reference-image upload. The form doesn't submit anywhere yet — see
-  the note in `commission.html`.
+The home page is one story told sideways. Visitors scroll normally (wheel, trackpad, keyboard)
+and the parts slide left; sideways trackpad swipes work too. The nav jumps to each part and underlines
+the one in view; a thin line along the bottom shows progress. Phones (640px wide or less) get the
+parts stacked vertically instead.
 
-## 5. What's left to do (in order)
+- Add, remove or reorder parts: `<section class="panel" id="...">` in `src/routes/+page.svelte`, and the
+  same id + nav label in `storyPanels` in `src/lib/story/story.svelte.ts`.
+- Each part's width is set in `layout.css` (`.panel-about`, `.panel-commission`, ...).
+- No library is used: a pinned stage + `translate3d`, driven by the page's own scroll position.
 
-1. Pick colors + fonts with Aileen, add them to the `:root` variables at the
-   top of `css/style.css`.
-2. Drop in `logo.png`, `background.jpg`, `portrait.jpg` from Aileen.
-3. Replace the 5 placeholder cards on `for-sale.html` with real artworks
-   (photo, title, medium, size, price).
-4. Replace the placeholder cards on `portfolio.html` with her actual past
-   work.
-5. Wire up the commission form to actually send somewhere — easiest options
-   for a static site: [Formspree](https://formspree.io) or
-   [Getform](https://getform.io) (both work by just changing the form's
-   `action` attribute, no backend needed).
-6. Finish the About text with Aileen once she's happy with it.
+## Inquiries (commission + "ask about this piece")
 
-That's the whole skeleton — everything else is filling in the blanks above.
+Both forms post to the server, which validates with Zod, then:
+
+1. saves the inquiry in Neon (`inquiries` table), **if** `DATABASE_URL` is set;
+2. emails it to Aileen via Resend (reply-to = the visitor, reference images attached), **if** `RESEND_API_KEY` is set.
+
+The visitor sees "thank you" when at least one of those worked, and a friendly "email me directly" message
+when neither did. A hidden honeypot field drops most spam bots. No calendar/scheduling (on purpose).
+
+**Setup:**
+
+1. Resend: create an account, verify a domain (or use `onboarding@resend.dev` while testing, which only
+   delivers to your own Resend email), put the key in `RESEND_API_KEY`, set `INQUIRY_TO` / `INQUIRY_FROM`.
+2. Neon (optional): create a project, run `db/schema.sql` in its SQL editor, put the connection string in
+   `DATABASE_URL`.
+3. Add the same variables in Vercel → Project → Settings → Environment Variables.
+
+## Code notes
+
+- Import shared code with `#lib/...` and the file extension, e.g. `import { content } from '#lib/content/index.ts'`
+  (SvelteKit 3 replaced the old `$lib` alias; it is defined under `"imports"` in `package.json`).
+- Server settings are read from `$app/env/private` and declared, with checks, in `src/env.ts`.
+- Analytics: Vercel Web Analytics via a plain `<script>` in `src/routes/+layout.svelte` (the
+  `@vercel/analytics` npm package does not support SvelteKit 3 yet). Turn it on in Vercel → Analytics.
+
+## Content and images
+
+- Artworks, prices and contact details: `src/lib/content/local.ts`.
+- Images: put files in `static/images/` and set `image: '/images/<file>'` on the artwork.
+- Portrait (png3): add `static/images/portrait.jpg`, then set `portrait` in `local.ts`.
+- Colours + fonts: change only the `:root` variables at the top of `src/routes/layout.css`.
+  Tailwind classes such as `text-ink`, `text-ink-dim`, `border-line`, `font-display` follow them.
+- UI components: `npx shadcn-svelte@latest add button` (etc.) works; they pick up the same colours.
+
+## 3D
+
+`/lab` shows a test scene: the png2 artwork as a floating, orbitable canvas (`src/lib/three/`).
+Three.js is only downloaded on pages that show a scene. Use `<ArtworkCanvas image="/images/..." />` on any page.
+
+## Still to do
+
+1. Pick colours + fonts with Aileen.
+2. Real artwork photos + titles/prices in `local.ts` (or Sanity).
+3. Portrait photo, finished about text.
+4. Resend (and optionally Neon) accounts + env vars; deploy to Vercel.
+5. Decide where 3D goes on the real pages.
+6. Sanity CMS: see `src/lib/content/README.md`.
