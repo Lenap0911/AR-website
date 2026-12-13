@@ -12,7 +12,7 @@
 		<div class="meta">{artworkMeta(artwork)}</div>
 		{#if enquire}
 			<a class="enquire" href="/inquire?artwork={encodeURIComponent(artwork.slug)}">
-				ask about this piece
+				Ask about this piece
 			</a>
 		{/if}
 	</div>

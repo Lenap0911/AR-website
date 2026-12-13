@@ -25,15 +25,15 @@ export const isErrorCode = (v: unknown): v is ErrorCode => errorCodes.includes(v
 export const HONEYPOT = 'hp_x7_leave_blank';
 
 export const mediums = [
-	{ value: 'oil', label: 'oil paint' },
-	{ value: 'pastel', label: 'pastel' },
-	{ value: 'ink', label: 'ink' },
-	{ value: 'mixed', label: 'mixed media' },
-	{ value: 'not-sure', label: 'not sure yet' }
+	{ value: 'oil', label: 'Oil paint' },
+	{ value: 'pastel', label: 'Pastel' },
+	{ value: 'ink', label: 'Ink' },
+	{ value: 'mixed', label: 'Mixed media' },
+	{ value: 'not-sure', label: 'Not sure yet' }
 ] as const;
 
 export const budgets = [
-	{ value: 'under-150', label: 'under €150' },
+	{ value: 'under-150', label: 'Under €150' },
 	{ value: '150-300', label: '€150 – €300' },
 	{ value: '300-600', label: '€300 – €600' },
 	{ value: '600-plus', label: '€600+' }

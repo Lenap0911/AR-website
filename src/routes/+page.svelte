@@ -9,10 +9,10 @@
 </script>
 
 <svelte:head>
-	<title>aileen roper</title>
+	<title>Aileen Roper</title>
 	<meta
 		name="description"
-		content="aileen roper, visual artist based in the north-west of ireland. paintings, pastels and ink."
+		content="Aileen Roper, visual artist based in the North-West of Ireland, working mainly in oil paint."
 	/>
 </svelte:head>
 
@@ -30,8 +30,8 @@
 	{#if data.available.length}
 		<section class="panel panel-works" id="available" aria-labelledby="available-heading">
 			<header class="panel-head">
-				<h2 id="available-heading">available now</h2>
-				<p>original pieces you can take home</p>
+				<h2 id="available-heading">Available now</h2>
+				<p>Original pieces you can take home.</p>
 			</header>
 			<div class="card-row">
 				{#each data.available as artwork (artwork.slug)}
@@ -43,20 +43,20 @@
 
 	<section class="panel panel-commission" id="commission" aria-labelledby="commission-heading">
 		<header class="panel-head">
-			<h2 id="commission-heading">commission me</h2>
-			<p>tell me a bit about what you have in mind and i'll get back to you.</p>
+			<h2 id="commission-heading">Commission me</h2>
+			<p>Tell me a bit about what you have in mind and I'll get back to you.</p>
 		</header>
 		<InquiryForm kind="commission" action="/commission" form={null} />
 	</section>
 
 	<section class="panel panel-contact" id="contact" aria-labelledby="contact-heading">
-		<h2 id="contact-heading">say hi</h2>
+		<h2 id="contact-heading">Say hi</h2>
 		<div class="details">
 			<a href="mailto:{data.contact.email}">{data.contact.email}</a>
 			<a href="https://instagram.com/{data.contact.instagram}" rel="noopener" target="_blank">
 				@{data.contact.instagram}
 			</a>
 		</div>
-		<p class="copyright">&copy; aileen roper</p>
+		<p class="copyright">&copy; Aileen Roper</p>
 	</section>
 </HorizontalStory>

@@ -8,7 +8,7 @@
 </script>
 
 <svelte:head>
-	<title>ask about {data.artwork.title} — aileen roper</title>
+	<title>Ask about {data.artwork.title} — Aileen Roper</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 

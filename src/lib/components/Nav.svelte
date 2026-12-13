@@ -28,11 +28,11 @@
 <nav class="navbar">
 	<a class="logo" href="/#intro" onclick={(e) => jump(e, 'intro')}>
 		<img src="/images/png1.PNG" alt="" />
-		<span>aileen roper</span>
+		<span>Aileen Roper</span>
 	</a>
 	<button
 		class="nav-toggle"
-		aria-label="toggle menu"
+		aria-label="Toggle menu"
 		aria-expanded={open}
 		aria-controls="nav-links"
 		onclick={() => (open = !open)}

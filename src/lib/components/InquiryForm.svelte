@@ -35,14 +35,14 @@
 	const current = $derived(result ?? form);
 
 	const messages: Record<ErrorCode, string> = {
-		required: 'please fill this in',
-		email: 'please check your email address',
-		date: 'please pick a date',
-		too_long: 'this is a bit too long',
-		image: 'images must be jpg, png or webp, max 1.2 mb each',
-		too_many: `up to ${MAX_IMAGES} images please`,
-		total: 'these images are too big together, please send fewer or smaller ones',
-		past: 'please pick a date in the future'
+		required: 'Please fill this in',
+		email: 'Please check your email address',
+		date: 'Please pick a date',
+		too_long: 'This is a bit too long',
+		image: 'Images must be JPG, PNG or WebP, max 1.2 MB each',
+		too_many: `Up to ${MAX_IMAGES} images, please`,
+		total: 'These images are too big together, please send fewer or smaller ones',
+		past: 'Please pick a date in the future'
 	};
 
 	// fields that show their own error; anything else gets the general message below
@@ -60,6 +60,13 @@
 	let submitting = $state(false);
 	/** upload problem caught in the browser, before sending (the host rejects big uploads before our code runs) */
 	let localUploadError = $state<ErrorCode | null>(null);
+	/** names of the reference images picked, shown next to our own "choose files" button */
+	let chosenFiles = $state<string[]>([]);
+
+	function onFilesChosen(e: Event & { currentTarget: HTMLInputElement }) {
+		localUploadError = null;
+		chosenFiles = Array.from(e.currentTarget.files ?? [], (file) => file.name);
+	}
 
 	const err = (field: string) =>
 		field === 'references' && localUploadError ? localUploadError : current?.errors?.[field];
@@ -69,7 +76,7 @@
 
 {#if current?.success}
 	<div class="form-status" role="status">
-		<p>thank you! your message is on its way, i'll get back to you soon.</p>
+		<p>Thank you! Your message is on its way, I'll get back to you soon.</p>
 	</div>
 {:else}
 	<form
@@ -105,19 +112,19 @@
 
 		<!-- honeypot -->
 		<div class="hp" aria-hidden="true">
-			<label for={HONEYPOT}>leave this empty</label>
+			<label for={HONEYPOT}>Leave this empty</label>
 			<input type="text" id={HONEYPOT} name={HONEYPOT} tabindex="-1" autocomplete="off" />
 		</div>
 
 		{#if otherError}
 			<div class="form-status error" role="alert">
-				<p>something went wrong with this form. please reload the page and try again.</p>
+				<p>Something went wrong with this form. Please reload the page and try again.</p>
 			</div>
 		{/if}
 
 		{#if current?.serverError}
 			<div class="form-status error" role="alert">
-				<p>sorry, your message couldn't be sent right now. please email me directly instead.</p>
+				<p>Sorry, your message couldn't be sent right now. Please email me directly instead.</p>
 			</div>
 		{/if}
 
@@ -128,7 +135,7 @@
 		{/snippet}
 
 		<div class="field">
-			<label for="name">your name</label>
+			<label for="name">Your name</label>
 			<input
 				type="text"
 				id="name"
@@ -143,7 +150,7 @@
 		</div>
 
 		<div class="field">
-			<label for="email">your email</label>
+			<label for="email">Your email</label>
 			<input
 				type="email"
 				id="email"
@@ -159,7 +166,7 @@
 
 		{#if kind === 'commission'}
 			<div class="field">
-				<label for="medium">preferred medium</label>
+				<label for="medium">Preferred medium</label>
 				<select
 					id="medium"
 					name="medium"
@@ -174,12 +181,12 @@
 			</div>
 
 			<div class="field">
-				<label for="size">size / dimensions</label>
+				<label for="size">Size / dimensions</label>
 				<input
 					type="text"
 					id="size"
 					name="size"
-					placeholder="e.g. 40 x 50 cm"
+					placeholder="E.g. 40 x 50 cm"
 					maxlength="100"
 					value={val('size')}
 				/>
@@ -187,7 +194,7 @@
 			</div>
 
 			<div class="field">
-				<label for="budget">budget range</label>
+				<label for="budget">Budget range</label>
 				<select
 					id="budget"
 					name="budget"
@@ -202,7 +209,7 @@
 			</div>
 
 			<div class="field">
-				<label for="deadline">deadline (if any)</label>
+				<label for="deadline">Deadline (if any)</label>
 				<input
 					type="date"
 					id="deadline"
@@ -216,10 +223,10 @@
 
 		<div class="field">
 			<label for="message">
-				{kind === 'commission' ? "describe what you'd like" : 'your message'}
+				{kind === 'commission' ? "Describe what you'd like" : 'Your message'}
 			</label>
 			{#if kind === 'commission'}
-				<small>subject, mood, colours, occasion — anything that helps</small>
+				<small>Subject, mood, colours, occasion — anything that helps</small>
 			{/if}
 			<textarea
 				id="message"
@@ -229,28 +236,36 @@
 				aria-invalid={!!err('message')}
 				aria-describedby={err('message') ? 'message-error' : undefined}
 				>{val('message') ||
-					(artwork ? `hi aileen, is "${artwork.title}" still available?` : '')}</textarea
+					(artwork ? `Hi Aileen, is "${artwork.title}" still available?` : '')}</textarea
 			>
 			{@render error('message')}
 		</div>
 
 		{#if kind === 'commission'}
 			<div class="field">
-				<label for="references">reference images (optional)</label>
-				<small>up to {MAX_IMAGES} photos (jpg, png or webp): mood board, past work you like</small>
-				<input
-					type="file"
-					id="references"
-					name="references"
-					multiple
-					accept="image/jpeg,image/png,image/webp"
-					aria-invalid={!!err('references')}
-					onchange={() => (localUploadError = null)}
-				/>
+				<label for="references">Reference images (optional)</label>
+				<small>Up to {MAX_IMAGES} photos (JPG, PNG or WebP): mood board, past work you like</small>
+				<!-- the browser's own file button speaks the browser's language and font; this one is ours -->
+				<div class="file-pick">
+					<input
+						class="file-input"
+						type="file"
+						id="references"
+						name="references"
+						multiple
+						accept="image/jpeg,image/png,image/webp"
+						aria-invalid={!!err('references')}
+						onchange={onFilesChosen}
+					/>
+					<label for="references" class="file-button">Choose files</label>
+					<span class="file-names" aria-live="polite">
+						{chosenFiles.length ? chosenFiles.join(', ') : 'No files chosen'}
+					</span>
+				</div>
 				{@render error('references')}
 			</div>
 		{/if}
 
-		<button type="submit" disabled={submitting}>{submitting ? 'sending…' : 'send'}</button>
+		<button type="submit" disabled={submitting}>{submitting ? 'Sending…' : 'Send'}</button>
 	</form>
 {/if}

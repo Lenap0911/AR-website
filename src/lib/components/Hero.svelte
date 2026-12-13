@@ -31,7 +31,7 @@
 </script>
 
 <section class="panel panel-hero" id="intro" aria-labelledby="hero-name">
-	<p class="hero-tag">visual artist based in the north-west of ireland</p>
+	<p class="hero-tag">Visual artist based in the North-West of Ireland</p>
 	<!-- the intro opens on the eyes, then builds the figure up around them (see .hero-art) -->
 	<div class="hero-art">
 		{#each BUILD_FRAMES as k (k)}
@@ -48,7 +48,7 @@
 		{/each}
 		<Graphic
 			n={2}
-			alt="a soft grey figure built from overlapping circles, curled up like a sleeping animal"
+			alt="A soft grey figure built from overlapping circles, curled up like a sleeping animal"
 			sizes="100vw"
 			priority
 		/>
@@ -62,16 +62,16 @@
 			decoding="async"
 		/>
 	</div>
-	<h1 class="hero-name" id="hero-name">aileen<br />roper</h1>
-	<p class="scroll-hint" aria-hidden="true">scroll &rarr;</p>
+	<h1 class="hero-name" id="hero-name">Aileen<br />Roper</h1>
+	<p class="scroll-hint" aria-hidden="true">Scroll &rarr;</p>
 </section>
 
-<section class="panel panel-hero-ink" data-part="intro" aria-label="about aileen">
+<section class="panel panel-hero-ink" data-part="intro" aria-label="About Aileen">
 	<!-- on wide screens the ink grows out from one patch before the page settles (see .ink-art) -->
 	<div class="ink-art">
 		<Graphic
 			n={1}
-			alt="rough ink texture, like scraped paint or a torn wall"
+			alt="Rough ink texture, like scraped paint or a torn wall"
 			sizes="180vh"
 			class="ink-texture"
 		/>
@@ -86,7 +86,7 @@
 			src="/images/graphics/studio/portrait-900.webp"
 			srcset="/images/graphics/studio/portrait-900.webp 429w, /images/graphics/studio/portrait-1600.webp 763w"
 			sizes="(max-width: 640px) 80vw, 50vh"
-			alt="aileen roper in her studio, pouring paint at the worktable"
+			alt="Aileen Roper in her studio, pouring paint at the worktable"
 			width="763"
 			height="1600"
 			loading="lazy"

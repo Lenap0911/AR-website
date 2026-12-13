@@ -189,7 +189,7 @@
 		{/if}
 
 		<header class="gallery-head">
-			<h2 id="gallery-heading">gallery</h2>
+			<h2 id="gallery-heading">Gallery</h2>
 		</header>
 
 		{#if current && webgl !== false}
@@ -197,10 +197,10 @@
 				<span class="count">{focus + 1} / {count}</span>
 				<span class="title">{current.title}</span>
 				<span class="meta">{artworkMeta(current)}</span>
-				<button type="button" class="view" onclick={() => open(focus)}> see it up close </button>
+				<button type="button" class="view" onclick={() => open(focus)}> See it up close </button>
 				{#if current.priceEur != null}
 					<a class="enquire" href="/inquire?artwork={encodeURIComponent(current.slug)}">
-						ask about this piece
+						Ask about this piece
 					</a>
 				{/if}
 			</div>
@@ -208,11 +208,11 @@
 			<div class="gallery-steps">
 				<button type="button" onclick={() => goTo(focus - 1)} disabled={focus === 0}>
 					<span aria-hidden="true">&larr;</span>
-					<span class="sr-only">previous piece</span>
+					<span class="sr-only">Previous piece</span>
 				</button>
 				<button type="button" onclick={() => goTo(focus + 1)} disabled={focus >= count - 1}>
 					<span aria-hidden="true">&rarr;</span>
-					<span class="sr-only">next piece</span>
+					<span class="sr-only">Next piece</span>
 				</button>
 			</div>
 		{/if}

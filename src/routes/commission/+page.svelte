@@ -7,13 +7,13 @@
 </script>
 
 <svelte:head>
-	<title>commission me — aileen roper</title>
-	<meta name="description" content="commission an original artwork from aileen roper." />
+	<title>Commission me — Aileen Roper</title>
+	<meta name="description" content="Commission an original artwork from Aileen Roper." />
 </svelte:head>
 
 <SpikeHero
-	title="commission me"
-	subtitle="tell me a bit about what you have in mind and i'll get back to you."
+	title="Commission me"
+	subtitle="Tell me a bit about what you have in mind and I'll get back to you."
 />
 
 <main class="wrap">
@@ -21,5 +21,5 @@
 		<InquiryForm kind="commission" {form} />
 	</div>
 
-	<ContactBlock heading="or reach out directly" contact={data.contact} />
+	<ContactBlock heading="Or reach out directly" contact={data.contact} />
 </main>

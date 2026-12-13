@@ -3,11 +3,11 @@
  * and jump to a part. HorizontalStory registers the scroll function when it mounts.
  */
 export const storyPanels = [
-	{ id: 'intro', label: 'home' },
-	{ id: 'gallery', label: 'gallery' },
-	{ id: 'available', label: 'available now' },
-	{ id: 'commission', label: 'commission me' },
-	{ id: 'contact', label: 'contact' }
+	{ id: 'intro', label: 'Home' },
+	{ id: 'gallery', label: 'Gallery' },
+	{ id: 'available', label: 'Available now' },
+	{ id: 'commission', label: 'Commission me' },
+	{ id: 'contact', label: 'Contact' }
 ] as const;
 
 export type PanelId = (typeof storyPanels)[number]['id'];

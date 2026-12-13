@@ -2,11 +2,12 @@ Fonts in this folder, all licensed under the SIL Open Font License, Version 1.1:
 
 - patchwork-regular / patchwork-fly / patchwork-rough: Patchwork v2.001,
   Copyright (c) Frank Baranowski, 2010. Source: https://fontlibrary.org/en/font/patchwork
-- ugly-typist-regular: UglyTypist v1.0, Copyright (c) 2020, Joseph V M
-  (https://linktr.ee/josephvm), with Reserved Font Name UglyTypist.
-  Source: https://fontlibrary.org/en/font/uglytypist
 
-The .woff2 files are format conversions of the original .ttf files; no glyphs were changed or removed.
+The Patchwork .woff2 files are format conversions of the original .ttf files; no glyphs were
+changed or removed.
+
+aileens-handwriting.woff2 is NOT under this licence: it is Aileen Roper's own handwriting font,
+made for her, converted from her OTF (references/fonts/AileensHandwriting-Regular.otf).
 
 This license is copied below, and is also available with a FAQ at:
 http://scripts.sil.org/OFL

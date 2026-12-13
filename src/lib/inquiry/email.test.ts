@@ -24,7 +24,7 @@ describe('esc', () => {
 describe('renderEmail', () => {
 	it('uses readable labels and skips empty fields', () => {
 		const html = renderEmail(commission, 'id-1');
-		expect(html).toContain('oil paint');
+		expect(html).toContain('Oil paint');
 		expect(html).toContain('€150 – €300');
 		expect(html).not.toContain('>size<');
 		expect(html).toContain('line one<br>line two');

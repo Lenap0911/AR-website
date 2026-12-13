@@ -179,7 +179,7 @@
 		<div class="viewer-bar">
 			<span class="count">{(index ?? 0) + 1} / {count}</span>
 			<button type="button" class="close" bind:this={closeButton} onclick={requestClose}>
-				close
+				Close
 			</button>
 		</div>
 
@@ -203,22 +203,22 @@
 				<span class="meta">{artworkMeta(piece)}</span>
 				{#if piece.priceEur != null}
 					<a class="enquire" href="/inquire?artwork={encodeURIComponent(piece.slug)}">
-						ask about this piece
+						Ask about this piece
 					</a>
 				{/if}
 			</div>
 			<div class="controls">
 				<button type="button" onclick={() => panzoom?.zoomOut()} disabled={scale <= 1.01}>
-					<span aria-hidden="true">&minus;</span><span class="sr-only">zoom out</span>
+					<span aria-hidden="true">&minus;</span><span class="sr-only">Zoom out</span>
 				</button>
 				<button type="button" onclick={() => panzoom?.zoomIn()} disabled={scale >= MAX_SCALE}>
-					<span aria-hidden="true">+</span><span class="sr-only">zoom in</span>
+					<span aria-hidden="true">+</span><span class="sr-only">Zoom in</span>
 				</button>
 				<button type="button" onclick={() => step(-1)}>
-					<span aria-hidden="true">&larr;</span><span class="sr-only">previous piece</span>
+					<span aria-hidden="true">&larr;</span><span class="sr-only">Previous piece</span>
 				</button>
 				<button type="button" onclick={() => step(1)}>
-					<span aria-hidden="true">&rarr;</span><span class="sr-only">next piece</span>
+					<span aria-hidden="true">&rarr;</span><span class="sr-only">Next piece</span>
 				</button>
 			</div>
 		</div>
@@ -297,6 +297,9 @@
 
 	.caption .title {
 		font-family: var(--font-heading);
+		text-transform: lowercase; /* Patchwork is always lowercase; only the handwriting is cased */
+		letter-spacing: normal;
+		word-spacing: normal;
 		font-size: 1.3rem;
 	}
 

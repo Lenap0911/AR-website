@@ -9,7 +9,7 @@
 
 <svelte:head>
 	<link rel="icon" href="/images/png1.PNG" type="image/png" />
-	<meta property="og:site_name" content="aileen roper" />
+	<meta property="og:site_name" content="Aileen Roper" />
 	<meta property="og:type" content="website" />
 	<!--
 		Vercel Web Analytics, the plain-script install (no npm package: @vercel/analytics does not
@@ -34,5 +34,5 @@
 
 <!-- the story page has its own footer line in the last panel -->
 {#if page.url.pathname !== '/'}
-	<footer>&copy; aileen roper</footer>
+	<footer>&copy; Aileen Roper</footer>
 {/if}
