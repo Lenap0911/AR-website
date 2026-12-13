@@ -11,6 +11,8 @@ Everything else is untouched. The original stays in references/fonts; the result
 static/fonts/aileens-handwriting.woff2.
 
 Run: python scripts/build-font.py   (needs fonttools and brotli: pip install fonttools brotli)
+After rebuilding, bump the ?v= number on the font's url in src/routes/layout.css, or browsers
+keep showing the copy of the old font they saved.
 """
 
 from pathlib import Path

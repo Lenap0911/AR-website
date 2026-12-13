@@ -20,7 +20,7 @@
 /* Aileen's own handwriting, made for her (not OFL): from the OTF she supplied, as woff2 */
 @font-face {
 	font-family: 'Aileens Handwriting';
-	src: url('/fonts/aileens-handwriting.woff2') format('woff2');
+	src: url('/fonts/aileens-handwriting.woff2?v=3') format('woff2');
 	font-display: swap;
 	/* it draws small for its size (short letters): scaled up so every font-size on the site reads */
 	size-adjust: 125%;
