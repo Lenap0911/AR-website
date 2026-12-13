@@ -1,6 +1,6 @@
 # aileen roper — artist website
 
-SvelteKit site for Aileen Roper (visual artist). Same stack as the pattern-soundsystem repo:
+SvelteKit site for Aileen Roper (visual artist).
 **SvelteKit 3 + Svelte 5 + TypeScript + Vite 8**, **three.js + Threlte** for 3D, **Tailwind 4 + shadcn-svelte**
 for styling, **Neon** (Postgres) + **Resend** for inquiries, **Zod** for validation, deployed on **Vercel**.
 Content is set up so it can move to **Sanity CMS** later.
