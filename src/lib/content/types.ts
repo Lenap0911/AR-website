@@ -37,6 +37,12 @@ export interface SiteSettings {
 	portrait?: string;
 }
 
+/** The two intro paragraphs at the start of the home page; a Sanity singleton (storyText). */
+export interface StoryText {
+	introFirst: string;
+	introSecond: string;
+}
+
 /** Repository-style interface: pages only talk to this, never to a specific backend. */
 export interface ContentSource {
 	/**
@@ -49,4 +55,5 @@ export interface ContentSource {
 	getArtwork(slug: string): Promise<Artwork | null>;
 	getContact(): Promise<ContactInfo>;
 	getSettings(): Promise<SiteSettings>;
+	getStory(): Promise<StoryText>;
 }

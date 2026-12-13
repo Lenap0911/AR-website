@@ -35,5 +35,20 @@ export const variables = defineEnvVars({
 			(v) => /^postgres(ql)?:\/\//.test(v),
 			'DATABASE_URL should be a postgres:// connection string (from Neon)'
 		)
+	},
+	// Sanity CMS. No project id = content comes from src/lib/content/local.ts. Inlined at build
+	// time (pages are prerendered), and public because the ids are not secret.
+	PUBLIC_SANITY_PROJECT_ID: {
+		public: true,
+		static: true,
+		schema: optional((v) => /^[a-z0-9]+$/.test(v), 'PUBLIC_SANITY_PROJECT_ID looks like "koqk0zco"')
+	},
+	PUBLIC_SANITY_DATASET: {
+		public: true,
+		static: true,
+		schema: optional(
+			(v) => /^[a-z0-9_-]+$/.test(v),
+			'PUBLIC_SANITY_DATASET should be a dataset name, e.g. "production"'
+		)
 	}
 });

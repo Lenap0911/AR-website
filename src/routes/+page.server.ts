@@ -1,11 +1,12 @@
 import { content } from '#lib/content/index.ts';
-import type { PageLoad } from './$types';
+import type { PageServerLoad } from './$types';
 
-export const load: PageLoad = async () => {
+export const load: PageServerLoad = async () => {
 	const source = content();
-	const [available, gallery] = await Promise.all([
+	const [available, gallery, story] = await Promise.all([
 		source.listAvailable(),
-		source.listGallery()
+		source.listGallery(),
+		source.getStory()
 	]);
-	return { available, gallery };
+	return { available, gallery, story };
 };

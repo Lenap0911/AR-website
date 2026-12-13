@@ -19,14 +19,8 @@
 <HorizontalStory>
 	<!-- aileen's intro, in two holders placed in open patches of the ink (see .hero-intro) -->
 	<Hero>
-		<p class="intro-first">
-			Aileen Roper is a visual artist working across multiple mediums, with a primary focus on
-			oil paint.
-		</p>
-		<p class="intro-second">
-			Her intuitive and experimental work explores distorted textures and patterns that replicate
-			nature, alongside darker works exploring perception and interpersonal turmoil.
-		</p>
+		<p class="intro-first">{data.story.introFirst}</p>
+		<p class="intro-second">{data.story.introSecond}</p>
 	</Hero>
 
 	{#if data.gallery.length}
