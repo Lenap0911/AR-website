@@ -12,6 +12,10 @@
 	});
 
 	const onStory = $derived(page.url.pathname === '/');
+	// "available now" only shows while something is available (see the root +layout.ts)
+	const links = $derived(
+		storyPanels.filter((panel) => panel.id !== 'available' || page.data.hasAvailable)
+	);
 
 	function jump(e: MouseEvent, id: PanelId) {
 		if (!onStory || !story.goTo) return;
@@ -37,7 +41,7 @@
 	</button>
 
 	<ul class="nav-links" class:open id="nav-links">
-		{#each storyPanels as panel (panel.id)}
+		{#each links as panel (panel.id)}
 			<li>
 				<a
 					href="/#{panel.id}"

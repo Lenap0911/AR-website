@@ -55,3 +55,29 @@ export function revealWords(node: HTMLElement) {
 		}
 	};
 }
+
+/**
+ * Svelte action: adds `in-view` the first time the element scrolls into view, for CSS to
+ * transition from. Without JS, or with reduced motion, it is added straight away.
+ */
+export function revealOnView(node: HTMLElement, visibleShare = 0.25) {
+	if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+		node.classList.add('in-view');
+		return;
+	}
+	node.classList.add('reveal-pending');
+	const watch = new IntersectionObserver(
+		([entry]) => {
+			if (!entry.isIntersecting) return;
+			node.classList.add('in-view');
+			watch.disconnect();
+		},
+		{ threshold: visibleShare }
+	);
+	watch.observe(node);
+	return {
+		destroy() {
+			watch.disconnect();
+		}
+	};
+}

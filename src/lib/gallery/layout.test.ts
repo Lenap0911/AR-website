@@ -8,6 +8,8 @@ import {
 	parseSizeM,
 	pinShift,
 	progressFor,
+	SPOT_DIM,
+	spotlightLevel,
 	walkProgress,
 	wallSize
 } from './layout';
@@ -129,5 +131,24 @@ describe('focusIndex and progressFor', () => {
 		for (let i = 0; i < 5; i++) expect(focusIndex(5, progressFor(i, 5))).toBe(i);
 		expect(progressFor(9, 5)).toBe(1);
 		expect(progressFor(0, 1)).toBe(0);
+	});
+});
+
+describe('spotlightLevel', () => {
+	it('fully lights the piece in front of the camera', () => {
+		expect(spotlightLevel(0)).toBe(1);
+		expect(spotlightLevel(-0.2)).toBe(1);
+	});
+
+	it('dims pieces further along the wall, on either side', () => {
+		expect(spotlightLevel(2)).toBeCloseTo(SPOT_DIM);
+		expect(spotlightLevel(-2)).toBeCloseTo(SPOT_DIM);
+	});
+
+	it('falls off smoothly in between', () => {
+		const mid = spotlightLevel(1);
+		expect(mid).toBeLessThan(1);
+		expect(mid).toBeGreaterThan(SPOT_DIM);
+		expect(spotlightLevel(0.8)).toBeGreaterThan(spotlightLevel(1.2));
 	});
 });

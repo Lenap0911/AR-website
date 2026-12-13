@@ -1,4 +1,4 @@
 import { redirect } from '@sveltejs/kit';
 
-// the site is one horizontal page now; old links land on the right part of it
-export const load = () => redirect(308, '/#portfolio');
+// the portfolio is now the 3D gallery on the home page; old links land there
+export const load = () => redirect(308, '/#gallery');

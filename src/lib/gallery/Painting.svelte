@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { T } from '@threlte/core';
-	import type { Texture } from 'three';
+	import { T, useTask, useThrelte } from '@threlte/core';
+	import type { Mesh, MeshBasicMaterial, Texture } from 'three';
 	import type { Artwork } from '#lib/content/index.ts';
-	import { HANG_HEIGHT_M, wallSize, type SizeM } from './layout';
+	import { HANG_HEIGHT_M, spotlightLevel, wallSize, type SizeM } from './layout';
 	import { imageTexture, placeholderTexture } from './textures';
 
 	/** One piece on the wall: the image on the front of a shallow stretched-canvas block. */
@@ -13,8 +13,24 @@
 		onselect?: () => void;
 		/** pointer moved onto (true) or off (false) the piece */
 		onhover?: (hovering: boolean) => void;
+		/** the artwork's face, once it exists (undefined again when it goes): used to find it on screen */
+		onmesh?: (mesh: Mesh | undefined) => void;
 	}
-	let { artwork, x, onselect, onhover }: Props = $props();
+	let { artwork, x, onselect, onhover, onmesh }: Props = $props();
+
+	let face = $state<Mesh>();
+	let faceMaterial = $state<MeshBasicMaterial>();
+
+	// the spotlight: full colour when the camera is in front of this piece, darker further off
+	const { camera } = useThrelte();
+	useTask(() => {
+		if (!faceMaterial) return;
+		faceMaterial.color.setScalar(spotlightLevel(x - camera.current.position.x));
+	});
+	$effect(() => {
+		onmesh?.(face);
+		return () => onmesh?.(undefined);
+	});
 
 	const DEPTH_M = 0.035;
 	const WALL_OFFSET_M = 0.008; // a hairline gap behind the piece, so it throws a soft shadow on the wall
@@ -58,8 +74,8 @@
 	</T.Mesh>
 	<!-- the artwork -->
 	<T.Mesh
+		bind:ref={face}
 		position.z={DEPTH_M / 2 + 0.0005}
-		receiveShadow
 		onclick={(e: { stopPropagation: () => void }) => {
 			e.stopPropagation();
 			onselect?.();
@@ -68,6 +84,9 @@
 		onpointerleave={() => onhover?.(false)}
 	>
 		<T.PlaneGeometry args={[size.width, size.height]} />
-		<T.MeshStandardMaterial {map} roughness={0.85} />
+		<!-- unlit and not tone-mapped: in the spotlight the piece shows its true colours, exactly as
+		     in the photo (real lighting and tone mapping greyed them out); its brightness alone
+		     follows the light, set each frame above. Only the frame edges take the room's light -->
+		<T.MeshBasicMaterial bind:ref={faceMaterial} {map} toneMapped={false} />
 	</T.Mesh>
 </T.Group>

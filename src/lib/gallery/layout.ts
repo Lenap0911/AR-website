@@ -113,3 +113,19 @@ export function progressFor(index: number, count: number): number {
 	if (count <= 1) return 0;
 	return clamp(index, 0, count - 1) / (count - 1);
 }
+
+/** brightness of a piece out of the spotlight (1 = its true colours) */
+export const SPOT_DIM = 0.32;
+/** within this distance of the camera (m) a piece is fully lit */
+const SPOT_FULL_M = 0.35;
+/** beyond this distance (m) a piece is at SPOT_DIM; the next piece along hangs about 2 m away */
+const SPOT_EDGE_M = 1.7;
+
+/**
+ * How lit a piece is (SPOT_DIM..1) at `distance` metres along the wall from the camera: the
+ * piece in front of you is in the light, its neighbours fall back into the dark.
+ */
+export function spotlightLevel(distance: number): number {
+	const t = clamp((Math.abs(distance) - SPOT_FULL_M) / (SPOT_EDGE_M - SPOT_FULL_M), 0, 1);
+	return 1 - (1 - SPOT_DIM) * smootherstep(t);
+}

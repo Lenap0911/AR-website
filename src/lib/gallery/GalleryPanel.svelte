@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { flushSync, onMount } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { Canvas } from '@threlte/core';
 	import { artworkMeta, type Artwork } from '#lib/content/index.ts';
@@ -7,6 +7,7 @@
 	import { story } from '#lib/story/story.svelte.ts';
 	import { focusIndex, pinShift, progressFor, walkProgress } from './layout';
 	import ArtworkViewer from './ArtworkViewer.svelte';
+	import { morphClose, morphOpen, type ScreenRect } from './morph';
 
 	/**
 	 * The 3D gallery panel of the home story. The panel is several screens wide; while it scrolls
@@ -31,6 +32,42 @@
 	/** the piece open in the single-piece view, or null */
 	let viewing = $state<number | null>(null);
 	let hovering = $state(false);
+	/** finds a piece on screen; handed over by the 3D scene once it is up */
+	let locate: ((index: number) => ScreenRect | null) | null = null;
+
+	/** the longest the flight waits for the full-screen image to be drawn */
+	const IMAGE_WAIT_MS = 600;
+
+	/** the copy of a piece that hangs on the wall: the flight starts and ends with it */
+	function wallImage(index: number) {
+		const piece = artworks[index];
+		return piece?.imageSmall ?? piece?.image;
+	}
+
+	/** Wait (briefly) until the viewer's image is drawn, so the flight lands on a real picture. */
+	async function viewerImageReady() {
+		const img = panel.querySelector<HTMLImageElement>('.viewer img');
+		if (!img) return;
+		const timeout = new Promise((resolve) => setTimeout(resolve, IMAGE_WAIT_MS));
+		await Promise.race([img.decode().catch(() => undefined), timeout]);
+	}
+
+	/** Open piece `index` full screen, flying it off the wall. */
+	function open(index: number) {
+		void morphOpen(locate?.(index), wallImage(index), async () => {
+			flushSync(() => (viewing = index));
+			await viewerImageReady();
+		});
+	}
+
+	/** Close the full-screen view, flying the piece back to its place on the wall. */
+	function close() {
+		if (viewing == null) return;
+		const index = viewing;
+		void morphClose(locate?.(index), wallImage(index), async () => {
+			flushSync(() => (viewing = null));
+		});
+	}
 
 	// three.js and the scene are only downloaded once the gallery is close to the screen
 	let Scene = $state.raw<typeof import('./GalleryScene.svelte').default | null>(null);
@@ -134,12 +171,7 @@
 				{/each}
 			</div>
 		{:else}
-			<div
-				class="gallery-canvas"
-				class:hovering
-				aria-hidden="true"
-				onpointermove={onPointerMove}
-			>
+			<div class="gallery-canvas" class:hovering aria-hidden="true" onpointermove={onPointerMove}>
 				{#if Scene && near}
 					<Canvas shadows dpr={[1, 1.75]}>
 						<Scene
@@ -147,7 +179,8 @@
 							{progress}
 							{pointer}
 							reducedMotion={reducedMotion.current}
-							onselect={(i) => (viewing = i)}
+							onselect={open}
+							onlocate={(fn) => (locate = fn)}
 							onhover={(h) => (hovering = h)}
 						/>
 					</Canvas>
@@ -157,10 +190,6 @@
 
 		<header class="gallery-head">
 			<h2 id="gallery-heading">gallery</h2>
-			<p>
-				{stacked.current ? 'use the arrows to walk the wall' : 'keep scrolling to walk the wall'},
-				click a piece to see it up close
-			</p>
 		</header>
 
 		{#if current && webgl !== false}
@@ -168,9 +197,7 @@
 				<span class="count">{focus + 1} / {count}</span>
 				<span class="title">{current.title}</span>
 				<span class="meta">{artworkMeta(current)}</span>
-				<button type="button" class="view" onclick={() => (viewing = focus)}>
-					see it up close
-				</button>
+				<button type="button" class="view" onclick={() => open(focus)}> see it up close </button>
 				{#if current.priceEur != null}
 					<a class="enquire" href="/inquire?artwork={encodeURIComponent(current.slug)}">
 						ask about this piece
@@ -196,7 +223,7 @@
 		<ul class="sr-only">
 			{#each artworks as artwork, i (artwork.slug)}
 				<li>
-					<button type="button" onclick={() => (viewing = i)}>
+					<button type="button" onclick={() => open(i)}>
 						{artwork.title}, {artworkMeta(artwork)}
 					</button>
 				</li>
@@ -204,7 +231,7 @@
 		</ul>
 	{/if}
 
-	<ArtworkViewer {artworks} bind:index={viewing} />
+	<ArtworkViewer {artworks} bind:index={viewing} onrequestclose={close} />
 </section>
 
 <style>
@@ -248,11 +275,6 @@
 		font-size: clamp(1.3rem, 2.4vw, 2rem);
 		margin: 0 0 4px;
 		color: var(--gallery-ink);
-	}
-
-	.gallery-head p {
-		margin: 0;
-		color: var(--gallery-ink-dim);
 	}
 
 	/* the museum wall label */

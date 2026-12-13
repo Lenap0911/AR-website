@@ -4,6 +4,9 @@
 	import { currentPanel, trackOffset, wrapperHeight } from './geometry';
 	import { isPanelId, story, type PanelId } from './story.svelte';
 
+	/** dialogs and full-screen overlays: focus moving in or out of them must not scroll the story */
+	const MODAL = 'dialog, [role="dialog"]';
+
 	/**
 	 * One-page story: the page scrolls vertically as normal, and a pinned stage slides the
 	 * panels sideways in step. On small screens the panels simply stack vertically.
@@ -78,6 +81,10 @@
 	/** Keyboard users: when Tab lands on something off to the side, scroll the story to it. */
 	function onFocusIn(e: FocusEvent) {
 		if (stacked.current || !(e.target instanceof HTMLElement)) return;
+		// not for focus inside a dialog or overlay (the zoom view is fixed, always on screen),
+		// nor for focus handed back when one closes: that would yank the story sideways
+		if (e.target.closest(MODAL) || e.target.hasAttribute('data-quiet-focus')) return;
+		if (e.relatedTarget instanceof Element && e.relatedTarget.closest(MODAL)) return;
 		const box = e.target.getBoundingClientRect();
 		if (box.left >= 0 && box.right <= window.innerWidth) return;
 		// the element's position along the track, with a little breathing room on its left
@@ -105,7 +112,7 @@
 
 		measure();
 		story.goTo = goTo;
-		// arriving at /#portfolio etc.
+		// arriving at /#gallery etc.
 		const hash = decodeURIComponent(location.hash.slice(1));
 		if (isPanelId(hash)) requestAnimationFrame(() => goTo(hash));
 

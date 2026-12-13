@@ -328,32 +328,6 @@
 		}
 	}
 
-	/* ---------- Home page ---------- */
-
-	.about-section {
-		display: flex;
-		gap: 48px;
-		align-items: flex-start;
-		padding: 24px 0 80px;
-		flex-wrap: wrap;
-		max-width: 760px; /* lean toward the left, out of the spike's way */
-		margin-right: auto;
-	}
-
-	.about-section .photo {
-		flex: 1 1 240px;
-		max-width: 280px;
-	}
-
-	.about-section .text {
-		flex: 2 1 360px;
-	}
-
-	.about-section .text h2 {
-		font-size: 1rem;
-		margin-top: 0;
-	}
-
 	/* ---------- Contact block (reused on home + commission page) ---------- */
 
 	.contact-block {
@@ -588,15 +562,6 @@
 		50% {
 			transform: translateX(8px);
 		}
-	}
-
-	.panel-about {
-		width: min(1000px, 100vw);
-	}
-
-	.panel-about .about-section {
-		padding: 0;
-		max-width: none;
 	}
 
 	/* artworks line up in a row, sized by screen height */
@@ -865,19 +830,97 @@
 		z-index: 2;
 	}
 
-	/* graphic 1: slides under the right edge of the hero and fades in, as a dark texture */
+	/* the studio: graphic 1 slides under the right edge of the hero as a dark texture, at its own
+	   shape; aileen stands over its right end, the text beside her. Lengths are in --h, the stage
+	   height, so the layout keeps its proportions on any screen. */
 	.panel-hero-ink {
+		--h: calc(100svh - var(--nav-h));
 		position: relative;
-		width: calc((100svh - var(--nav-h)) * 1.78);
+		width: calc(var(--h) * 2.25); /* room for the light's tendrils past her */
 		margin-left: -24vw;
 		z-index: 1;
 	}
 
-	/* graphic 1 and its intro layers share one frame, faded out at both ends */
+	/* graphic 1 and its intro layers share one 16:9 frame, faded out at both ends */
 	.ink-art {
 		position: absolute;
+		inset: 0 auto 0 0;
+		width: calc(var(--h) * 1.78);
+		mask-image: linear-gradient(
+			to right,
+			transparent,
+			#000 22vw,
+			#000 calc(100% - var(--h) * 0.3),
+			transparent
+		);
+	}
+
+	/* the glow's colours, but only on the ink's strokes: colour where the ink is, near its source,
+	   the plain grey ink further out (the glow image is masked by graphic 1's own shape) */
+	.ink-glow {
+		position: absolute;
 		inset: 0;
-		mask-image: linear-gradient(to right, transparent, #000 30%, #000 82%, transparent);
+		background: url('/images/graphics/studio/glow-1920.webp') center / cover no-repeat;
+		mask: url('/images/graphics/graphic-1-1920.webp') center / cover no-repeat;
+		pointer-events: none;
+	}
+
+	/* light rising from her hands, as if she were working magic (scripts/build-magic-light.mjs).
+	   The image's core is at 42% 80%; the box puts it between her hands (the portrait starts at
+	   1.0 --h, 0.04 --h down, and is 0.46 --h wide, hands at about 46% 67% of it), and its tendrils curl out
+	   over the ink and past her. */
+	.panel-hero-ink .studio-magic {
+		position: absolute;
+		top: calc(var(--h) * -0.077);
+		left: calc(var(--h) * 0.496);
+		width: calc(var(--h) * 1.7);
+		height: calc(var(--h) * 0.95);
+		mix-blend-mode: screen;
+		opacity: 0.9;
+		pointer-events: none;
+		z-index: 2;
+		transform-origin: 42% 80%;
+	}
+
+	/* black and white, while the studio's colour is switched off (SHOW_COLOUR in Hero.svelte) */
+	.panel-hero-ink .studio-magic.mono {
+		filter: grayscale(1);
+	}
+
+	/* aileen, over the right end of graphic 1, set a little down from the nav so her hair has room;
+	   she comes forward as the story reaches her */
+	.studio-portrait {
+		position: absolute;
+		top: calc(var(--h) * 0.04);
+		left: calc(var(--h) * 1);
+		margin: 0;
+		height: calc(var(--h) * 0.96);
+		aspect-ratio: 763 / 1600;
+		z-index: 1;
+	}
+
+	.panel-hero-ink .studio-portrait img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+		object-position: 50% 50%;
+	}
+
+	.studio-portrait.reveal-pending {
+		opacity: 0;
+		scale: 1.04;
+		filter: blur(10px);
+		transition:
+			opacity 1.6s ease-out,
+			scale 2.4s cubic-bezier(0.2, 0.6, 0.2, 1),
+			filter 1.6s ease-out;
+	}
+
+	.studio-portrait.reveal-pending.in-view {
+		opacity: 1;
+		scale: 1;
+		filter: none;
 	}
 
 	/* the growing ink of the intro (src/lib/components/InkGrow.svelte): drawn over the picture with
@@ -900,12 +943,14 @@
 		opacity: 0;
 	}
 
-	/* intro text sits on graphic 1, in the open area of the ink */
+	/* intro text sits in the ink of graphic 1, just left of the portrait */
 	.hero-intro {
 		position: absolute;
-		left: max(24vw + 6vw, 40%);
+		left: calc(var(--h) * 0.48);
+		/* over the light's tendrils */
 		top: 30%;
-		max-width: 36ch;
+		max-width: min(34ch, calc(var(--h) * 0.46));
+		z-index: 3;
 		font-size: clamp(0.95rem, 1.2vw, 1.15rem);
 		line-height: 1.6;
 	}
@@ -929,7 +974,7 @@
 	   builds up around them in its own drawing order (torn outline first, then the greys filling in
 	   towards the middle; layers from scripts/build-hero-intro.mjs). ~2.6s: nav, name and tag fade
 	   in. ~2.4-4.2s: graphic 1 grows out from one ink patch beside it (InkGrow.svelte;
-	   phones: a wipe). The intro text types itself in, word by word, when it scrolls into view.
+	   phones: a wipe), then its strokes take on the glow's colours (ink-glow). The intro text types itself in, word by word, when it scrolls into view.
 	   Skipped for reduced motion. */
 
 	.hero-art {
@@ -953,6 +998,18 @@
 		.hero-tag,
 		.panel-hero .scroll-hint {
 			animation: intro-fade-in 0.9s ease-out 2.6s both;
+		}
+
+		/* the light at her hands pulses gently, like something alive */
+		.panel-hero-ink .studio-magic {
+			animation: magic-pulse 7s ease-in-out infinite alternate;
+		}
+
+		/* the glow rises in the ink once it has grown, then slowly breathes and shifts colour */
+		.ink-glow {
+			animation:
+				intro-show 1.6s ease-out 3.6s both,
+				glow-breathe 11s ease-in-out 5.2s infinite alternate;
 		}
 
 		/* graphic 1 wipes in from the left: on phones, or wherever the growing ink cannot run */
@@ -1030,6 +1087,28 @@
 		}
 	}
 
+	@keyframes magic-pulse {
+		from {
+			scale: 1;
+			opacity: 0.9;
+		}
+		to {
+			scale: 1.035;
+			opacity: 0.72;
+		}
+	}
+
+	@keyframes glow-breathe {
+		from {
+			opacity: 1;
+			filter: hue-rotate(0deg);
+		}
+		to {
+			opacity: 0.75;
+			filter: hue-rotate(-24deg);
+		}
+	}
+
 	@keyframes intro-fade-in {
 		from {
 			opacity: 0;
@@ -1078,8 +1157,27 @@
 		.ink-art {
 			mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 80%, transparent);
 		}
-		.panel-hero-ink img {
+		.ink-art {
+			width: auto;
+			inset: 0;
+		}
+		.panel-hero-ink .ink-art img {
 			object-position: 30% 50%;
+		}
+		.ink-glow {
+			background-position: 30% 50%;
+			mask-position: 30% 50%;
+		}
+		.panel-hero-ink .studio-magic {
+			display: none;
+		}
+		.studio-portrait {
+			position: relative;
+			top: auto;
+			left: auto;
+			width: min(80%, 360px);
+			height: auto;
+			margin: 0 auto 32px;
 		}
 		.hero-intro {
 			position: relative;
@@ -1092,4 +1190,16 @@
 /* the single-piece view is open: hold the story still underneath it */
 html:has(dialog.viewer[open]) {
 	overflow: hidden;
+}
+
+/* the gallery piece flying between the wall and the full-screen view (src/lib/gallery/morph.ts);
+   the rest of the page cross-fades a little faster underneath it */
+::view-transition-group(artwork) {
+	animation-duration: 0.55s;
+	animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: 0.35s;
 }

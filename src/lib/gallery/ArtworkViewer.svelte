@@ -4,20 +4,35 @@
 
 	/**
 	 * One piece on its own, full screen, with zoom. Opens when `index` is a number; closing sets it
-	 * back to null. Zoom: scroll wheel, pinch, double click/tap, or the + / − buttons; drag to look
+	 * back to null. It is a plain fixed overlay moved onto <body> (not a native <dialog>), so
+	 * opening and closing never touch the page's scroll: the story stays exactly where it was.
+	 * While open, the page behind is inert and does not scroll. Zoom: scroll wheel, pinch, double click/tap, or the + / − buttons; drag to look
 	 * around once zoomed. As soon as it zooms in, the full-resolution file replaces the screen-sized
 	 * one, so the detail is as sharp as the photo allows.
 	 */
 	interface Props {
 		artworks: readonly Artwork[];
 		index: number | null;
+		/**
+		 * asked to close (the close button, Escape): the gallery flies the piece back to the wall
+		 * and then sets `index` to null. Without it the view just closes.
+		 */
+		onrequestclose?: () => void;
 	}
-	let { artworks, index = $bindable() }: Props = $props();
+	let { artworks, index = $bindable(), onrequestclose }: Props = $props();
+
+	function requestClose() {
+		if (onrequestclose) onrequestclose();
+		else index = null;
+	}
 
 	const MAX_SCALE = 5;
 	const DOUBLE_TAP_SCALE = 2.5;
 
-	let dialog: HTMLDialogElement;
+	/** keys that would scroll the page behind the overlay */
+	const SCROLL_KEYS = new Set([' ', 'PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown']);
+
+	let closeButton = $state<HTMLButtonElement>();
 	let stage = $state<HTMLElement>();
 	let target = $state<HTMLElement>();
 	let panzoom: PanzoomObject | null = null;
@@ -28,13 +43,57 @@
 	const count = $derived(artworks.length);
 	const src = $derived(piece && (hiRes ? (piece.imageLarge ?? piece.image) : piece.image));
 	const srcset = $derived(
-		!hiRes && piece?.imageSmall && piece.image ? `${piece.imageSmall} 640w, ${piece.image} 1280w` : undefined
+		!hiRes && piece?.imageSmall && piece.image
+			? `${piece.imageSmall} 640w, ${piece.image} 1280w`
+			: undefined
 	);
 
-	// open and close the native dialog with `index`
+	/** what had focus before the view opened: it gets focus back, without scrolling, on close */
+	let returnFocus: HTMLElement | null = null;
+
+	const isOpen = $derived(index != null);
+
+	/** Render the overlay on <body>: outside the story's moving track, so `fixed` means the screen. */
+	function portal(node: HTMLElement) {
+		document.body.append(node);
+		return { destroy: () => node.remove() };
+	}
+
+	/** Wheel and touch over the overlay must not scroll the page behind (zoom handles its own). */
+	function holdPage(node: HTMLElement) {
+		const stop = (e: Event) => {
+			if (e.cancelable) e.preventDefault();
+		};
+		node.addEventListener('wheel', stop, { passive: false });
+		node.addEventListener('touchmove', stop, { passive: false });
+		return {
+			destroy() {
+				node.removeEventListener('wheel', stop);
+				node.removeEventListener('touchmove', stop);
+			}
+		};
+	}
+
+	// while open: the page behind is inert (focus stays in here), and on close focus goes back
+	// to what had it, without scrolling, so the story does not jump
 	$effect(() => {
-		if (index != null && !dialog.open) dialog.showModal();
-		if (index == null && dialog.open) dialog.close();
+		if (!isOpen) return;
+		returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+		const behind = [...document.body.children].filter(
+			(el) => !el.classList.contains('viewer') && !el.hasAttribute('inert')
+		);
+		behind.forEach((el) => el.setAttribute('inert', ''));
+		queueMicrotask(() => closeButton?.focus({ preventScroll: true }));
+		return () => {
+			behind.forEach((el) => el.removeAttribute('inert'));
+			const back = returnFocus;
+			returnFocus = null;
+			if (!back?.isConnected) return;
+			// marked so the story does not scroll to it (HorizontalStory's onFocusIn)
+			back.setAttribute('data-quiet-focus', '');
+			back.focus({ preventScroll: true });
+			back.removeAttribute('data-quiet-focus');
+		};
 	});
 
 	// a new piece starts unzoomed, from the screen-sized file
@@ -94,7 +153,10 @@
 	}
 
 	function onKey(e: KeyboardEvent) {
-		if (e.key === 'ArrowRight') step(1);
+		if (e.key === 'Escape') requestClose();
+		else if (SCROLL_KEYS.has(e.key) && !(e.target instanceof HTMLButtonElement && e.key === ' ')) {
+			// keep the page behind still (space still presses a focused button)
+		} else if (e.key === 'ArrowRight') step(1);
 		else if (e.key === 'ArrowLeft') step(-1);
 		else if (e.key === '+' || e.key === '=') panzoom?.zoomIn();
 		else if (e.key === '-') panzoom?.zoomOut();
@@ -103,17 +165,22 @@
 	}
 </script>
 
-<dialog
-	bind:this={dialog}
-	class="viewer"
-	aria-label={piece ? `${piece.title}, ${artworkMeta(piece)}` : 'artwork'}
-	onclose={() => (index = null)}
-	onkeydown={onKey}
->
-	{#if piece}
+{#if piece}
+	<div
+		class="viewer"
+		role="dialog"
+		aria-modal="true"
+		aria-label={`${piece.title}, ${artworkMeta(piece)}`}
+		tabindex="-1"
+		use:portal
+		use:holdPage
+		onkeydown={onKey}
+	>
 		<div class="viewer-bar">
 			<span class="count">{(index ?? 0) + 1} / {count}</span>
-			<button type="button" class="close" onclick={() => (index = null)}>close</button>
+			<button type="button" class="close" bind:this={closeButton} onclick={requestClose}>
+				close
+			</button>
 		</div>
 
 		<div class="viewer-stage" bind:this={stage} class:zoomed={scale > 1.05}>
@@ -155,29 +222,21 @@
 				</button>
 			</div>
 		</div>
-	{/if}
-</dialog>
+	</div>
+{/if}
 
 <style>
+	/* covers the whole screen, above the nav; the page behind does not move */
 	.viewer {
-		width: 100vw;
-		max-width: none;
-		height: 100dvh;
-		max-height: none;
-		margin: 0;
-		padding: 0;
-		border: 0;
-		background: var(--bg-color);
-		color: var(--text-color);
-	}
-
-	.viewer[open] {
+		position: fixed;
+		inset: 0;
+		z-index: 1000;
 		display: grid;
 		grid-template-rows: auto 1fr auto;
-	}
-
-	.viewer::backdrop {
 		background: var(--bg-color);
+		color: var(--text-color);
+		overscroll-behavior: contain;
+		outline: none;
 	}
 
 	.viewer-bar,
@@ -224,6 +283,8 @@
 		height: auto;
 		object-fit: contain;
 		user-select: none;
+		/* the piece flies between the wall and here (see morph.ts) */
+		view-transition-name: artwork;
 		/* a soft drop, as if the piece were lifted off the wall */
 		box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.8);
 	}

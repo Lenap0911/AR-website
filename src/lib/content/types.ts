@@ -10,7 +10,7 @@ export interface Artwork {
 	/** free text, e.g. "40 x 50 cm" */
 	size?: string;
 	year?: number;
-	/** whole euros; only set on pieces that are for sale */
+	/** whole euros; only set on pieces that are available to buy */
 	priceEur?: number;
 	/** /images/... path or a CDN url; undefined shows the striped placeholder */
 	image?: string;
@@ -39,8 +39,11 @@ export interface SiteSettings {
 
 /** Repository-style interface: pages only talk to this, never to a specific backend. */
 export interface ContentSource {
-	listForSale(): Promise<Artwork[]>;
-	listPortfolio(): Promise<Artwork[]>;
+	/**
+	 * Pieces available to buy right now, with a price. Usually copies of gallery pieces: a piece
+	 * stays in the gallery and is also listed here. Empty = the "available now" part is hidden.
+	 */
+	listAvailable(): Promise<Artwork[]>;
 	/** pieces hung in the 3D gallery on the home page, in hanging order */
 	listGallery(): Promise<Artwork[]>;
 	getArtwork(slug: string): Promise<Artwork | null>;

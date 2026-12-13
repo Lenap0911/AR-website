@@ -3,11 +3,9 @@ import type { PageLoad } from './$types';
 
 export const load: PageLoad = async () => {
 	const source = content();
-	const [settings, forSale, portfolio, gallery] = await Promise.all([
-		source.getSettings(),
-		source.listForSale(),
-		source.listPortfolio(),
+	const [available, gallery] = await Promise.all([
+		source.listAvailable(),
 		source.listGallery()
 	]);
-	return { settings, forSale, portfolio, gallery };
+	return { available, gallery };
 };

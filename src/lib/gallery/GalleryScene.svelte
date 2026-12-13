@@ -1,9 +1,19 @@
 <script lang="ts">
-	import { T, useTask } from '@threlte/core';
+	import { T, useTask, useThrelte } from '@threlte/core';
 	import { interactivity } from '@threlte/extras';
-	import { PerspectiveCamera, SpotLight } from 'three';
+	import {
+		AdditiveBlending,
+		Box3,
+		CanvasTexture,
+		PerspectiveCamera,
+		SRGBColorSpace,
+		SpotLight,
+		Vector3,
+		type Mesh
+	} from 'three';
 	import type { Artwork } from '#lib/content/index.ts';
 	import { HANG_HEIGHT_M, cameraX, hangPositions, wallSize } from './layout';
+	import type { ScreenRect } from './morph';
 	import Painting from './Painting.svelte';
 
 	/**
@@ -20,8 +30,33 @@
 		reducedMotion: boolean;
 		onselect?: (index: number) => void;
 		onhover?: (hovering: boolean) => void;
+		/** hands over a function that finds piece `index` on screen (for the open/close flight) */
+		onlocate?: (locate: (index: number) => ScreenRect | null) => void;
 	}
-	let { artworks, progress, pointer, reducedMotion, onselect, onhover }: Props = $props();
+	let { artworks, progress, pointer, reducedMotion, onselect, onhover, onlocate }: Props = $props();
+
+	const { canvas } = useThrelte();
+	/** each piece's face, by index; plain (not reactive), only read when a piece opens or closes */
+	const faces: (Mesh | undefined)[] = [];
+
+	/** Where piece `index` is on screen right now, in viewport pixels. */
+	function locate(index: number): ScreenRect | null {
+		const face = faces[index];
+		if (!face) return null;
+		const box = new Box3().setFromObject(face);
+		const view = canvas.getBoundingClientRect();
+		const corners = [
+			new Vector3(box.min.x, box.min.y, box.max.z),
+			new Vector3(box.max.x, box.max.y, box.max.z)
+		].map((corner) => corner.project(camera));
+		const px = corners.map((c) => view.left + ((c.x + 1) / 2) * view.width);
+		const py = corners.map((c) => view.top + ((1 - c.y) / 2) * view.height);
+		const left = Math.min(...px);
+		const top = Math.min(...py);
+		return { left, top, width: Math.max(...px) - left, height: Math.max(...py) - top };
+	}
+
+	$effect(() => onlocate?.(locate));
 
 	// pointer events on meshes (clicking a painting)
 	interactivity();
@@ -63,6 +98,31 @@
 		return light;
 	});
 
+	/** the spotlight's pool on the wall behind the centre piece: size (m), lift above the hang line, strength */
+	const POOL = { width: 3.4, height: 3.6, lift: 0.35, opacity: 0.16, colour: '#ffe9cc' } as const;
+
+	/** A soft round fall of light, brightest a little above centre, as if lit from above. */
+	function poolTexture(): CanvasTexture {
+		const size = 256;
+		const canvas = document.createElement('canvas');
+		canvas.width = canvas.height = size;
+		const ctx = canvas.getContext('2d');
+		if (ctx) {
+			const g = ctx.createRadialGradient(size / 2, size * 0.4, 0, size / 2, size / 2, size / 2);
+			g.addColorStop(0, 'rgb(255 255 255 / 1)');
+			g.addColorStop(0.35, 'rgb(255 255 255 / 0.55)');
+			g.addColorStop(0.7, 'rgb(255 255 255 / 0.12)');
+			g.addColorStop(1, 'rgb(255 255 255 / 0)');
+			ctx.fillStyle = g;
+			ctx.fillRect(0, 0, size, size);
+		}
+		const texture = new CanvasTexture(canvas);
+		texture.colorSpace = SRGBColorSpace;
+		return texture;
+	}
+	const pool = poolTexture();
+	let poolX = $state(0);
+
 	let time = 0;
 	let walkX = 0;
 
@@ -89,9 +149,14 @@
 			light.intensity += ((lit ? LIGHT_INTENSITY : 0) - light.intensity) * follow;
 			light.target.updateMatrixWorld();
 		});
+		// the pool follows the middle light, so it glides with the swaying rig
+		poolX = rig[1]?.target.position.x ?? walkX;
 	});
 
-	$effect(() => () => rig.forEach((light) => light.dispose()));
+	$effect(() => () => {
+		rig.forEach((light) => light.dispose());
+		pool.dispose();
+	});
 </script>
 
 <T is={camera} makeDefault />
@@ -112,6 +177,20 @@
 	<T.MeshBasicMaterial color={ROOM.wall} toneMapped={false} />
 </T.Mesh>
 
+<!-- the spotlight's pool of light on the wall, behind the piece in the middle -->
+<T.Mesh position={[poolX, HANG_HEIGHT_M + POOL.lift, 0.002]}>
+	<T.PlaneGeometry args={[POOL.width, POOL.height]} />
+	<T.MeshBasicMaterial
+		map={pool}
+		color={POOL.colour}
+		transparent
+		opacity={POOL.opacity}
+		blending={AdditiveBlending}
+		depthWrite={false}
+		toneMapped={false}
+	/>
+</T.Mesh>
+
 <!-- floor, with a skirting board where it meets the wall -->
 <T.Mesh position={[wallStart + wallLength / 2, 0, 3]} rotation.x={-Math.PI / 2}>
 	<T.PlaneGeometry args={[wallLength, 6]} />
@@ -123,5 +202,11 @@
 </T.Mesh>
 
 {#each artworks as artwork, i (artwork.slug)}
-	<Painting {artwork} x={xs[i]} onselect={() => onselect?.(i)} {onhover} />
+	<Painting
+		{artwork}
+		x={xs[i]}
+		onselect={() => onselect?.(i)}
+		{onhover}
+		onmesh={(mesh) => (faces[i] = mesh)}
+	/>
 {/each}

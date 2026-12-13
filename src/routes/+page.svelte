@@ -12,7 +12,7 @@
 	<title>aileen roper</title>
 	<meta
 		name="description"
-		content="aileen roper, visual artist based in amsterdam, the netherlands and donegal, ireland."
+		content="aileen roper, visual artist based in the north-west of ireland. paintings, pastels and ink."
 	/>
 </svelte:head>
 
@@ -25,60 +25,23 @@
 		</p>
 	</Hero>
 
-	<section class="panel panel-about" id="about" aria-labelledby="about-heading">
-		<div class="about-section">
-			<div class="photo">
-				<!-- png3: add the file to static/images and set `portrait` in src/lib/content/local.ts -->
-				{#if data.settings.portrait}
-					<img src={data.settings.portrait} alt="portrait of aileen roper" />
-				{:else}
-					<div class="placeholder-img">portrait.jpg (png3) goes here</div>
-				{/if}
-			</div>
-			<div class="text">
-				<h2 id="about-heading">about me</h2>
-				<p>
-					hi! my name is aileen roper, a visual artist based in amsterdam, the netherlands and
-					donegal, ireland.
-				</p>
-				<p>
-					i like an intuitive process of taking in the nature and colours around me to inspire my
-					work. i also allow the medium to guide me, therefore organic patterns and faces usually
-					show up. working primarily with oil paints, pastels and ink, being a self taught artist
-					allows me to follow my instincts. i enjoy constant experimentation and testing different
-					mediums.
-				</p>
-			</div>
-		</div>
-	</section>
-
 	{#if data.gallery.length}
 		<GalleryPanel artworks={data.gallery} />
 	{/if}
 
-	<section class="panel panel-works" id="for-sale" aria-labelledby="for-sale-heading">
-		<header class="panel-head">
-			<h2 id="for-sale-heading">for sale</h2>
-			<p>original artworks currently available</p>
-		</header>
-		<div class="card-row">
-			{#each data.forSale as artwork (artwork.slug)}
-				<ArtworkCard {artwork} enquire />
-			{/each}
-		</div>
-	</section>
-
-	<section class="panel panel-works" id="portfolio" aria-labelledby="portfolio-heading">
-		<header class="panel-head">
-			<h2 id="portfolio-heading">portfolio</h2>
-			<p>a selection of past work</p>
-		</header>
-		<div class="card-row">
-			{#each data.portfolio as artwork (artwork.slug)}
-				<ArtworkCard {artwork} />
-			{/each}
-		</div>
-	</section>
+	{#if data.available.length}
+		<section class="panel panel-works" id="available" aria-labelledby="available-heading">
+			<header class="panel-head">
+				<h2 id="available-heading">available now</h2>
+				<p>original pieces you can take home</p>
+			</header>
+			<div class="card-row">
+				{#each data.available as artwork (artwork.slug)}
+					<ArtworkCard {artwork} enquire />
+				{/each}
+			</div>
+		</section>
+	{/if}
 
 	<section class="panel panel-commission" id="commission" aria-labelledby="commission-heading">
 		<header class="panel-head">

@@ -2,15 +2,24 @@
 	import type { Snippet } from 'svelte';
 	import Graphic from './Graphic.svelte';
 	import InkGrow from './InkGrow.svelte';
-	import { revealWords } from './reveal-words';
+	import { revealOnView, revealWords } from './reveal-words';
 
 	/**
-	 * The opening of the horizontal story: graphic 2 as the centrepiece, then graphic 1 sliding in
-	 * from the right and melting into it, carrying the introduction text (pass it in as children).
+	 * The opening of the horizontal story: graphic 2 as the centrepiece, then the studio: graphic 1
+	 * with its strokes glowing in colour near the ink's source, Aileen at work over its right end
+	 * with light rising from her hands, and the introduction text (pass it in as children).
 	 * Renders two .panel sections, so it must sit directly inside <HorizontalStory>.
-	 * On phones the story stacks, and graphic 1 simply lies underneath graphic 2.
+	 * On phones the story stacks, and the studio lies underneath graphic 2.
+	 * Images: scripts/build-studio-assets.mjs and scripts/build-magic-light.mjs.
 	 */
 	let { children }: { children?: Snippet } = $props();
+
+	/**
+	 * Colour in the studio: the glow on the ink's strokes, and the light from her hands in colour.
+	 * Off for now: no ink glow, and the light shows in black and white. Set to true to bring the
+	 * colour back (images and styles are all still there).
+	 */
+	const SHOW_COLOUR = false;
 
 	/**
 	 * Intro layers from scripts/build-hero-intro.mjs: graphic 2 drawn up in its own path order.
@@ -22,7 +31,7 @@
 </script>
 
 <section class="panel panel-hero" id="intro" aria-labelledby="hero-name">
-	<p class="hero-tag">visual artist, amsterdam / donegal</p>
+	<p class="hero-tag">visual artist based in the north-west of ireland</p>
 	<!-- the intro opens on the eyes, then builds the figure up around them (see .hero-art) -->
 	<div class="hero-art">
 		{#each BUILD_FRAMES as k (k)}
@@ -57,7 +66,7 @@
 	<p class="scroll-hint" aria-hidden="true">scroll &rarr;</p>
 </section>
 
-<section class="panel panel-hero-ink" data-part="intro" aria-label="introduction">
+<section class="panel panel-hero-ink" data-part="intro" aria-label="about aileen">
 	<!-- on wide screens the ink grows out from one patch before the page settles (see .ink-art) -->
 	<div class="ink-art">
 		<Graphic
@@ -67,7 +76,34 @@
 			class="ink-texture"
 		/>
 		<InkGrow />
+		{#if SHOW_COLOUR}
+			<!-- the ink's own strokes take the glow's colours near its source (see .ink-glow) -->
+			<div class="ink-glow" aria-hidden="true"></div>
+		{/if}
 	</div>
+	<figure class="studio-portrait" use:revealOnView>
+		<img
+			src="/images/graphics/studio/portrait-900.webp"
+			srcset="/images/graphics/studio/portrait-900.webp 429w, /images/graphics/studio/portrait-1600.webp 763w"
+			sizes="(max-width: 640px) 80vw, 50vh"
+			alt="aileen roper in her studio, pouring paint at the worktable"
+			width="763"
+			height="1600"
+			loading="lazy"
+			decoding="async"
+		/>
+	</figure>
+	<!-- light rising from her hands, curling out over the ink and past her (see .studio-magic) -->
+	<img
+		class="studio-magic"
+		class:mono={!SHOW_COLOUR}
+		src="/images/graphics/studio/magic.webp"
+		alt=""
+		width="1700"
+		height="950"
+		loading="lazy"
+		decoding="async"
+	/>
 	{#if children}
 		<div class="hero-intro" use:revealWords>{@render children()}</div>
 	{/if}

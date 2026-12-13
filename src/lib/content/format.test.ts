@@ -27,24 +27,25 @@ describe('artworkMeta', () => {
 });
 
 describe('localSource', () => {
-	it('finds artworks by slug across both lists', async () => {
-		expect((await localSource.getArtwork('yo-mama'))?.title).toBe('yo mama');
-		expect((await localSource.getArtwork('bruh'))?.year).toBe(2023);
+	it('finds artworks by slug', async () => {
+		const [first] = await localSource.listGallery();
+		expect((await localSource.getArtwork(first.slug))?.title).toBe(first.title);
 		expect(await localSource.getArtwork('nope')).toBeNull();
 	});
 
+	it('has nothing available yet, so that part of the site stays hidden', async () => {
+		expect(await localSource.listAvailable()).toEqual([]);
+	});
+
 	it('returns copies, so callers cannot change the source data', async () => {
-		const list = await localSource.listForSale();
+		const list = await localSource.listGallery();
+		const count = list.length;
 		list.pop();
-		expect(await localSource.listForSale()).toHaveLength(5);
+		expect(await localSource.listGallery()).toHaveLength(count);
 	});
 
 	it('gives every artwork a unique slug', async () => {
-		const all = [
-			...(await localSource.listForSale()),
-			...(await localSource.listPortfolio()),
-			...(await localSource.listGallery())
-		];
+		const all = [...(await localSource.listAvailable()), ...(await localSource.listGallery())];
 		expect(new Set(all.map((a) => a.slug)).size).toBe(all.length);
 	});
 });

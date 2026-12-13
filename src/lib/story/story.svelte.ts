@@ -4,10 +4,8 @@
  */
 export const storyPanels = [
 	{ id: 'intro', label: 'home' },
-	{ id: 'about', label: 'about' },
 	{ id: 'gallery', label: 'gallery' },
-	{ id: 'for-sale', label: 'for sale' },
-	{ id: 'portfolio', label: 'portfolio' },
+	{ id: 'available', label: 'available now' },
 	{ id: 'commission', label: 'commission me' },
 	{ id: 'contact', label: 'contact' }
 ] as const;
