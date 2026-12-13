@@ -151,9 +151,3 @@ Run them with `node scripts/<name>.mjs`. `build-studio-assets.mjs` works from
 - The intro animations only run on screens wider than 640px and are skipped for `prefers-reduced-motion`.
 - Analytics: Vercel Web Analytics via a plain `<script>` in `src/routes/+layout.svelte` (the
   `@vercel/analytics` npm package does not support SvelteKit 3 yet). Turn it on in Vercel → Analytics.
-
-## Still to do
-
-1. Deploy to Vercel on Aileen's domain (add the domain and preview URLs to Sanity CORS).
-2. Sanity webhook → Vercel deploy hook, so published changes go live on their own.
-3. Resend (and optionally Neon) accounts + env vars, so the forms send email.
