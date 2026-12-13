@@ -105,11 +105,4 @@ when neither did. A hidden honeypot field drops most spam bots. No calendar/sche
 `/lab` shows a test scene: the png2 artwork as a floating, orbitable canvas (`src/lib/three/`).
 Three.js is only downloaded on pages that show a scene. Use `<ArtworkCanvas image="/images/..." />` on any page.
 
-## Still to do
-
-1. Pick colours + fonts with Aileen.
-2. Real artwork photos + titles/prices in `local.ts` (or Sanity).
-3. Portrait photo, finished about text.
-4. Resend (and optionally Neon) accounts + env vars; deploy to Vercel.
-5. Decide where 3D goes on the real pages.
-6. Sanity CMS: see `src/lib/content/README.md`.
+E.md`.
