@@ -17,11 +17,15 @@
 </svelte:head>
 
 <HorizontalStory>
-	<!-- draft intro text: aileen to rewrite -->
+	<!-- aileen's intro, in two holders placed in open patches of the ink (see .hero-intro) -->
 	<Hero>
-		<p>paintings, pastels and ink, made by feel.</p>
-		<p>
-			faces and organic patterns turn up whether i invite them or not. this is where they end up.
+		<p class="intro-first">
+			Aileen Roper is a visual artist working across multiple mediums, with a primary focus on
+			oil paint.
+		</p>
+		<p class="intro-second">
+			Her intuitive and experimental work explores distorted textures and patterns that replicate
+			nature, alongside darker works exploring perception and interpersonal turmoil.
 		</p>
 	</Hero>
 

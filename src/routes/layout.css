@@ -812,12 +812,13 @@
 		z-index: 2;
 	}
 
+	/* one line, in a strip above the figure (.hero-art starts below it) */
 	.hero-tag {
 		position: absolute;
 		right: 6vw;
-		top: 24px;
-		max-width: 22ch;
+		top: 0.9rem;
 		margin: 0;
+		white-space: nowrap;
 		color: var(--muted-color);
 		font-size: 0.85rem;
 		text-align: right;
@@ -943,24 +944,40 @@
 		opacity: 0;
 	}
 
-	/* intro text sits in the ink of graphic 1, just left of the portrait */
+	/* intro text: two holders set into open patches of graphic 1, left of the portrait (which
+	   starts at 1.0 --h). Positions are in --h along the ink and % of its height; the ink's left
+	   ~0.4 --h lies under the hero's fade, so the text starts after that. */
 	.hero-intro {
 		position: absolute;
-		left: calc(var(--h) * 0.48);
-		/* over the light's tendrils */
-		top: 30%;
-		max-width: min(34ch, calc(var(--h) * 0.46));
+		inset: 0;
 		z-index: 3;
+		pointer-events: none;
 		font-size: clamp(0.95rem, 1.2vw, 1.15rem);
 		line-height: 1.6;
 	}
 
 	.hero-intro p {
-		margin: 0 0 1em;
+		position: absolute;
+		margin: 0;
+		pointer-events: auto;
 		/* a dark halo keeps the text readable where it crosses ink */
 		text-shadow:
 			0 0 12px var(--bg-color),
 			0 0 4px var(--bg-color);
+	}
+
+	/* the open patch above the middle of the ink */
+	.hero-intro .intro-first {
+		left: calc(var(--h) * 0.47);
+		top: 12%;
+		max-width: min(30ch, calc(var(--h) * 0.4));
+	}
+
+	/* the open patch below it, set a little further right */
+	.hero-intro .intro-second {
+		left: calc(var(--h) * 0.54);
+		top: 47%;
+		max-width: min(34ch, calc(var(--h) * 0.42));
 	}
 
 	@media (prefers-reduced-motion: reduce) {
@@ -979,7 +996,7 @@
 
 	.hero-art {
 		position: absolute;
-		inset: 0;
+		inset: 2.75rem 0 0; /* the top strip is the tag's */
 	}
 
 	.hero-art .hero-layer {
@@ -1141,7 +1158,9 @@
 		}
 		.hero-tag {
 			top: 12px;
+			left: 24px;
 			right: 24px;
+			white-space: normal;
 		}
 		.hero-name {
 			left: 24px;
@@ -1181,15 +1200,14 @@
 		}
 		.hero-intro {
 			position: relative;
-			left: auto;
-			top: auto;
+			inset: auto;
+		}
+		.hero-intro p {
+			position: static;
+			max-width: none;
+			margin: 0 0 1em;
 		}
 	}
-}
-
-/* the single-piece view is open: hold the story still underneath it */
-html:has(dialog.viewer[open]) {
-	overflow: hidden;
 }
 
 /* the gallery piece flying between the wall and the full-screen view (src/lib/gallery/morph.ts);
