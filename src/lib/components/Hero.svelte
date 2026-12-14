@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import GalleryWalkers from './GalleryWalkers.svelte';
 	import Graphic from './Graphic.svelte';
 	import InkGrow from './InkGrow.svelte';
 	import { revealOnView, revealWords } from './reveal-words';
@@ -115,17 +116,8 @@
 		loading="lazy"
 		decoding="async"
 	/>
-	<!-- people walking up from her portrait towards the gallery (see .gallery-walkers) -->
-	<img
-		class="gallery-walkers"
-		src="/images/graphics/story/walkers.webp"
-		alt=""
-		width="1096"
-		height="792"
-		loading="lazy"
-		decoding="async"
-		use:revealOnView
-	/>
+	<!-- people walking up from her portrait towards the gallery, one by one with the scroll -->
+	<GalleryWalkers />
 	{#if children}
 		<div class="hero-intro" use:revealWords>{@render children()}</div>
 	{/if}

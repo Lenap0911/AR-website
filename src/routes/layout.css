@@ -950,38 +950,42 @@
 		transform-origin: 42% 80%;
 	}
 
-	/* people walking up from the lower right of her portrait towards the gallery's name. Their
-	   path runs from the portrait's corner (--sx, --sy) to just under the name (--ex, --ey) in the
-	   gallery panel that comes next (it starts at 2.25 --h; the name sits 6vw in, at the top).
-	   The group stands at the far end of that path and is sheared along it, so the figures stay
-	   upright while each one stands a little higher than the one behind it. */
+	/* people walking up from the lower right of her portrait towards the gallery's name
+	   (GalleryWalkers.svelte). Their path runs from the portrait's corner (--sx, --sy) to just
+	   under the name (--ex, --ey), in the gallery panel that comes next (it starts at 2.25 --h;
+	   the name sits 6vw in, at the top). Each figure stands with its feet on the path at its own
+	   --t (0..1), at its own size (--fw x --fh, in --h), in its original shape. */
 	.panel-hero-ink .gallery-walkers {
 		--sx: calc(var(--h) * 1.46);
 		--sy: calc(var(--h) * 0.95);
-		--ex: calc(var(--h) * 2.31 + 6vw); /* the last, smallest figure stands under the name */
+		--ex: calc(var(--h) * 2.31 + 6vw);
 		--ey: calc(var(--h) * 0.42);
-		--w: calc(var(--h) * 0.65); /* a bit smaller than the artboard drawn full screen */
 		position: absolute;
-		left: calc(var(--ex) - var(--w));
-		/* lowered by ~12% of its width: the feet are drawn that far above the picture's bottom edge */
-		top: calc(var(--ey) - var(--w) * 792 / 1096 + var(--w) * 0.12);
-		width: var(--w);
-		height: auto;
-		object-fit: contain;
-		transform-origin: 100% 100%;
-		transform: skewY(-31deg); /* browsers without atan2() */
-		transform: skewY(calc(-1 * atan2(var(--sy) - var(--ey), var(--ex) - var(--sx))));
+		inset: 0;
 		pointer-events: none;
 		z-index: 2;
 	}
 
-	.gallery-walkers.reveal-pending {
+	.panel-hero-ink .gallery-walkers img {
+		position: absolute;
+		left: calc(var(--sx) + (var(--ex) - var(--sx)) * var(--t) - var(--h) * var(--fw) * 0.5);
+		top: calc(
+			var(--sy) + (var(--ey) - var(--sy)) * var(--t) - var(--h) * var(--fh) * var(--feet-y)
+		);
+		width: calc(var(--h) * var(--fw));
+		height: auto;
+		object-fit: contain;
 		opacity: 0;
-		transition: opacity 1.6s ease-out 0.3s;
+		translate: 0 14px;
+		transition:
+			opacity 0.6s ease-out,
+			translate 0.6s ease-out;
 	}
 
-	.gallery-walkers.reveal-pending.in-view {
+	/* stepped in: scrolling on brings the next one, scrolling back takes the last one away */
+	.panel-hero-ink .gallery-walkers img.shown {
 		opacity: 0.9;
+		translate: 0 0;
 	}
 
 	/* black and white, while the studio's colour is switched off (SHOW_COLOUR in Hero.svelte) */
