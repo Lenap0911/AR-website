@@ -1,0 +1,37 @@
+[
+	{
+		"src": "/images/graphics/story/walker-1.webp",
+		"width": 388,
+		"height": 623,
+		"feetX": 0.5,
+		"feetY": 0.9887640449438202
+	},
+	{
+		"src": "/images/graphics/story/walker-2.webp",
+		"width": 344,
+		"height": 580,
+		"feetX": 0.5,
+		"feetY": 0.9879310344827587
+	},
+	{
+		"src": "/images/graphics/story/walker-3.webp",
+		"width": 253,
+		"height": 691,
+		"feetX": 0.5,
+		"feetY": 0.9898697539797395
+	},
+	{
+		"src": "/images/graphics/story/walker-4.webp",
+		"width": 124,
+		"height": 399,
+		"feetX": 0.5,
+		"feetY": 0.9824561403508771
+	},
+	{
+		"src": "/images/graphics/story/walker-5.webp",
+		"width": 118,
+		"height": 203,
+		"feetX": 0.5,
+		"feetY": 0.9655172413793104
+	}
+]

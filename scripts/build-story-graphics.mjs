@@ -7,9 +7,14 @@
  *   go: the figures become light (the studio's bone tone) on transparent, cropped tight to the
  *   group, so they can walk up from Aileen's portrait towards the gallery (see .gallery-walkers).
  *
+ * The walkers are then split into one image per figure (walker-1..5.webp, back of the line
+ * first), each in its original shape, so the page can stand them along a path and bring them in
+ * one by one with the scroll (src/lib/components/GalleryWalkers.svelte). Their sizes and where
+ * their feet are go to src/lib/components/walkers.generated.json.
+ *
  *   node scripts/build-story-graphics.mjs   -> static/images/graphics/story/*.webp
  */
-import { mkdir } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
 
@@ -28,6 +33,25 @@ const PAPER = 24;
 const INK = 170;
 /** empty margin kept around the cropped group, in px */
 const CROP_PAD = 24;
+
+/**
+ * The five figures, back of the line first: a few points (in walkers.webp pixels) on each one's
+ * parts. Every separate shape of ink goes to the figure with the nearest point, so loose bits
+ * (a raised arm, a head, a foot) stay with their owner.
+ */
+const FIGURE_SEEDS = [
+	[[233, 456], [89, 419], [305, 235], [354, 50], [327, 185]],
+	[[477, 480], [524, 246], [304, 674], [442, 526]],
+	[[730, 395], [655, 597]],
+	[[902, 396]],
+	[[1026, 422]]
+];
+/** pixels at least this opaque (0..255) make up the shapes; fainter edge pixels join their neighbour */
+const SOLID = 40;
+/** gap (px) bridged when tracing a shape, so a stroke broken by a hair stays one piece */
+const BRIDGE = 3;
+const FIGURE_PAD = 6;
+const MANIFEST = 'src/lib/components/walkers.generated.json';
 
 /** Rasterise an artboard SVG at `width` pixels across. */
 const render = (file, width) =>
@@ -64,17 +88,132 @@ async function buildWalkers() {
 		.png()
 		.toBuffer({ resolveWithObject: true });
 	const out = path.join(OUT_DIR, 'walkers.webp');
-	const result = await sharp(trimmed.data)
+	const padded = sharp(trimmed.data)
 		.extend({
 			top: CROP_PAD,
 			bottom: CROP_PAD,
 			left: CROP_PAD,
 			right: CROP_PAD,
 			background: { r: 0, g: 0, b: 0, alpha: 0 }
-		})
-		.webp({ quality: 82, alphaQuality: 90 })
-		.toFile(out);
+		});
+	const group = await padded.clone().raw().toBuffer({ resolveWithObject: true });
+	const result = await padded.webp({ quality: 82, alphaQuality: 90 }).toFile(out);
 	console.log(`walkers: ${result.width}x${result.height}, ${(result.size / 1024) | 0} KB`);
+	await splitWalkers(group.data, group.info.width, group.info.height);
+}
+
+/** Label every separate shape (flood fill over solid pixels, bridging hair-thin gaps). */
+function traceShapes(alphaAt, width, height) {
+	const label = new Int32Array(width * height);
+	const shapes = [];
+	for (let start = 0; start < width * height; start++) {
+		if (alphaAt(start) <= SOLID || label[start]) continue;
+		const id = shapes.length + 1;
+		const shape = { id, sumX: 0, sumY: 0, count: 0 };
+		const stack = [start];
+		label[start] = id;
+		while (stack.length) {
+			const p = stack.pop();
+			const x = p % width;
+			const y = (p - x) / width;
+			shape.sumX += x;
+			shape.sumY += y;
+			shape.count++;
+			for (let dy = -BRIDGE; dy <= BRIDGE; dy++) {
+				for (let dx = -BRIDGE; dx <= BRIDGE; dx++) {
+					const nx = x + dx;
+					const ny = y + dy;
+					if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+					const q = ny * width + nx;
+					if (alphaAt(q) > SOLID && !label[q]) {
+						label[q] = id;
+						stack.push(q);
+					}
+				}
+			}
+		}
+		shapes.push(shape);
+	}
+	return { label, shapes };
+}
+
+/** Which figure a shape belongs to: the one with a seed point nearest to the shape's middle. */
+function ownerOf(shape) {
+	const cx = shape.sumX / shape.count;
+	const cy = shape.sumY / shape.count;
+	let best = 0;
+	let bestDist = Infinity;
+	FIGURE_SEEDS.forEach((seeds, figure) => {
+		for (const [sx, sy] of seeds) {
+			const dist = (sx - cx) ** 2 + (sy - cy) ** 2;
+			if (dist < bestDist) {
+				bestDist = dist;
+				best = figure;
+			}
+		}
+	});
+	return best;
+}
+
+/** Write one image per figure, cropped to it, plus where its feet are (lowest ink, its middle). */
+async function splitWalkers(rgba, width, height) {
+	const alphaAt = (i) => rgba[i * 4 + 3];
+	const { label, shapes } = traceShapes(alphaAt, width, height);
+	const owner = shapes.map(ownerOf);
+	// faint edge pixels take the figure of a solid neighbour
+	const figureAt = (i) => {
+		if (label[i]) return owner[label[i] - 1];
+		const x = i % width;
+		const y = (i - x) / width;
+		for (let r = 1; r <= BRIDGE + 1; r++) {
+			for (const [dx, dy] of [[r, 0], [-r, 0], [0, r], [0, -r], [r, r], [-r, -r], [r, -r], [-r, r]]) {
+				const nx = x + dx;
+				const ny = y + dy;
+				if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+				const q = ny * width + nx;
+				if (label[q]) return owner[label[q] - 1];
+			}
+		}
+		return -1;
+	};
+
+	const manifest = [];
+	for (let figure = 0; figure < FIGURE_SEEDS.length; figure++) {
+		const own = Buffer.alloc(rgba.length);
+		let minX = width;
+		let maxX = 0;
+		let minY = height;
+		let maxY = 0;
+		for (let i = 0; i < width * height; i++) {
+			if (!alphaAt(i) || figureAt(i) !== figure) continue;
+			rgba.copy(own, i * 4, i * 4, i * 4 + 4);
+			const x = i % width;
+			const y = (i - x) / width;
+			minX = Math.min(minX, x);
+			maxX = Math.max(maxX, x);
+			minY = Math.min(minY, y);
+			maxY = Math.max(maxY, y);
+		}
+		const left = Math.max(0, minX - FIGURE_PAD);
+		const top = Math.max(0, minY - FIGURE_PAD);
+		const cropW = Math.min(width, maxX + FIGURE_PAD + 1) - left;
+		const cropH = Math.min(height, maxY + FIGURE_PAD + 1) - top;
+		const file = `walker-${figure + 1}.webp`;
+		const info = await sharp(own, { raw: { width, height, channels: 4 } })
+			.extract({ left, top, width: cropW, height: cropH })
+			.webp({ quality: 82, alphaQuality: 90 })
+			.toFile(path.join(OUT_DIR, file));
+		manifest.push({
+			src: `/images/graphics/story/${file}`,
+			width: cropW,
+			height: cropH,
+			// the feet: horizontally the figure's middle, vertically its lowest ink (fraction of the image)
+			feetX: 0.5,
+			feetY: (maxY - top) / cropH
+		});
+		console.log(`walker ${figure + 1}: ${cropW}x${cropH}, ${(info.size / 1024) | 0} KB`);
+	}
+	await writeFile(MANIFEST, `${JSON.stringify(manifest, null, '\t')}\n`);
 }
 
 try {
