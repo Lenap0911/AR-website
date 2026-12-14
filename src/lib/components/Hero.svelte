@@ -62,6 +62,17 @@
 			decoding="async"
 		/>
 	</div>
+	<!-- dark ink pouring down between the figure and the studio (see .home-ink) -->
+	<img
+		class="home-ink"
+		src="/images/graphics/story/home-ink-1920.webp"
+		srcset="/images/graphics/story/home-ink-1920.webp 1920w, /images/graphics/story/home-ink-2880.webp 2880w"
+		sizes="180vh"
+		alt=""
+		width="1920"
+		height="1080"
+		decoding="async"
+	/>
 	<h1 class="hero-name" id="hero-name">Aileen<br />Roper</h1>
 	<p class="scroll-hint" aria-hidden="true">Scroll &rarr;</p>
 </section>
@@ -103,6 +114,17 @@
 		height="950"
 		loading="lazy"
 		decoding="async"
+	/>
+	<!-- people walking up from her portrait towards the gallery (see .gallery-walkers) -->
+	<img
+		class="gallery-walkers"
+		src="/images/graphics/story/walkers.webp"
+		alt=""
+		width="1096"
+		height="792"
+		loading="lazy"
+		decoding="async"
+		use:revealOnView
 	/>
 	{#if children}
 		<div class="hero-intro" use:revealWords>{@render children()}</div>

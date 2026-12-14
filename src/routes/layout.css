@@ -950,6 +950,40 @@
 		transform-origin: 42% 80%;
 	}
 
+	/* people walking up from the lower right of her portrait towards the gallery's name. Their
+	   path runs from the portrait's corner (--sx, --sy) to just under the name (--ex, --ey) in the
+	   gallery panel that comes next (it starts at 2.25 --h; the name sits 6vw in, at the top).
+	   The group stands at the far end of that path and is sheared along it, so the figures stay
+	   upright while each one stands a little higher than the one behind it. */
+	.panel-hero-ink .gallery-walkers {
+		--sx: calc(var(--h) * 1.46);
+		--sy: calc(var(--h) * 0.95);
+		--ex: calc(var(--h) * 2.31 + 6vw); /* the last, smallest figure stands under the name */
+		--ey: calc(var(--h) * 0.42);
+		--w: calc(var(--h) * 0.65); /* a bit smaller than the artboard drawn full screen */
+		position: absolute;
+		left: calc(var(--ex) - var(--w));
+		/* lowered by ~12% of its width: the feet are drawn that far above the picture's bottom edge */
+		top: calc(var(--ey) - var(--w) * 792 / 1096 + var(--w) * 0.12);
+		width: var(--w);
+		height: auto;
+		object-fit: contain;
+		transform-origin: 100% 100%;
+		transform: skewY(-31deg); /* browsers without atan2() */
+		transform: skewY(calc(-1 * atan2(var(--sy) - var(--ey), var(--ex) - var(--sx))));
+		pointer-events: none;
+		z-index: 2;
+	}
+
+	.gallery-walkers.reveal-pending {
+		opacity: 0;
+		transition: opacity 1.6s ease-out 0.3s;
+	}
+
+	.gallery-walkers.reveal-pending.in-view {
+		opacity: 0.9;
+	}
+
 	/* black and white, while the studio's colour is switched off (SHOW_COLOUR in Hero.svelte) */
 	.panel-hero-ink .studio-magic.mono {
 		filter: grayscale(1);
@@ -1066,6 +1100,23 @@
 		inset: 2.75rem 0 0; /* the top strip is the tag's */
 	}
 
+	/* dark ink pouring down to the right of the figure, in the existing layout (the figure, name
+	   and intro are untouched); its upper stroke reaches over graphic 1 coming in on the right.
+	   The artboard is 0.8 of the stage high; its content starts ~26% into it (0.3655 --h), which
+	   puts the ink's left edge at 63vw, just clear of the figure. */
+	.panel-hero .home-ink {
+		--h: calc(100svh - var(--nav-h));
+		position: absolute;
+		top: calc(var(--h) * 0.12);
+		left: calc(63vw - var(--h) * 0.3655);
+		width: auto;
+		height: calc(var(--h) * 0.8);
+		aspect-ratio: 16 / 9;
+		object-fit: contain;
+		pointer-events: none;
+		z-index: 1;
+	}
+
 	.hero-art .hero-layer {
 		display: none; /* only used by the intro below */
 		position: absolute;
@@ -1080,6 +1131,7 @@
 		body:has(.panel-hero) .navbar,
 		.hero-name,
 		.hero-tag,
+		.panel-hero .home-ink,
 		.panel-hero .scroll-hint {
 			animation: intro-fade-in 0.9s ease-out 2.6s both;
 		}
@@ -1222,6 +1274,11 @@
 		}
 		.panel-hero picture {
 			mask-image: linear-gradient(to bottom, #000 70%, transparent);
+		}
+		/* phones: the home ink and the walkers are for the sideways layout only */
+		.panel-hero .home-ink,
+		.panel-hero-ink .gallery-walkers {
+			display: none;
 		}
 		.hero-tag {
 			top: 12px;
