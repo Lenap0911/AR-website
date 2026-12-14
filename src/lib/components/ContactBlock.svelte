@@ -9,7 +9,7 @@
 	<div class="details">
 		<span>Email: <a href="mailto:{contact.email}">{contact.email}</a></span>
 		<span>
-			instagram: <a href="https://instagram.com/{contact.instagram}" rel="noopener" target="_blank">
+			Instagram: <a href="https://instagram.com/{contact.instagram}" rel="noopener" target="_blank">
 				@{contact.instagram}
 			</a>
 		</span>

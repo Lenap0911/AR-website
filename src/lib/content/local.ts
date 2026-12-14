@@ -11,7 +11,7 @@ const available: readonly Artwork[] = [];
 // renaming a photo, never edit the JSON by hand. Add priceEur in a piece here to sell it.
 const gallery: readonly Artwork[] = generatedGallery;
 
-const contact: ContactInfo = { email: 'aileenroper02@gmail.com', instagram: 'dextail_' };
+const contact: ContactInfo = { email: 'aileenroper02@gmail.com', instagram: '_dextail' };
 
 // set portrait to '/images/portrait.jpg' once that file is in static/images
 const settings: SiteSettings = { portrait: undefined };
